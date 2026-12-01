@@ -20,6 +20,18 @@ This repository contains a migrated version of a WordPress blog, rebuilt as a Je
 - `my-site/scripts/wordpress_to_jekyll.rb`: Migration + image-link rewrite script
 - `.github/workflows/deploy-pages.yml`: GitHub Pages deployment workflow
 
+## Reading sounds
+
+The footer offers optional white, pink, and brown noise, generated locally with
+the browser's Web Audio API. No third-party recordings, music service, or audio
+downloads are used. The player starts silent on every page; click Play again
+after opening another article. Volume is saved in browser storage when available.
+Play/Pause, the sound selector, and volume support keyboard control. Browsers
+without Web Audio show an unavailable message; reading the site still works.
+
+The player lives in `my-site/assets/js/reading-sounds.js`, with controls in
+`my-site/_includes/footer.html` and styles in `my-site/assets/main.scss`.
+
 ## Local development
 
 Prerequisites:

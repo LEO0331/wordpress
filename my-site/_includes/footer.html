@@ -35,9 +35,27 @@
       <a href="https://leolicheng.wordpress.com/" rel="external">前往原始 WordPress 網站</a>
     </p>
 
+    <section class="reading-sounds" aria-labelledby="reading-sounds-title" hidden>
+      <h2 id="reading-sounds-title">閱讀背景音</h2>
+      <div class="reading-sounds-controls">
+        <label for="reading-sounds-mode">聲音</label>
+        <select id="reading-sounds-mode">
+          <option value="white">白噪音</option>
+          <option value="pink">粉紅噪音</option>
+          <option value="brown">棕噪音</option>
+        </select>
+        <button id="reading-sounds-toggle" type="button" aria-pressed="false">播放</button>
+        <label for="reading-sounds-volume">音量</label>
+        <input id="reading-sounds-volume" type="range" min="0" max="100" value="20">
+      </div>
+      <p id="reading-sounds-status" role="status">選擇聲音後按播放；切換文章後需重新播放。</p>
+    </section>
+
   </div>
 
 </footer>
+
+<script src="{{ '/assets/js/reading-sounds.js' | relative_url }}" defer></script>
 
 <script>
   if ('serviceWorker' in navigator) {

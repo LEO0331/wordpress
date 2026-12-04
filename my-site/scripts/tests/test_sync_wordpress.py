@@ -42,6 +42,25 @@ class SyncTests(unittest.TestCase):
             module.sync([], root)
             self.assertEqual(legacy.read_text(), "Original locally curated content")
 
+    def test_record_check_only_after_a_successful_sync(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            status = root / "_data/wordpress_sync.json"
+            with (
+                patch.object(module, "ROOT", root),
+                patch.object(module, "fetch_posts", return_value=[]),
+                patch.object(module.sys, "argv", ["sync_wordpress.py", "--record-check"]),
+                patch.object(module, "sync") as sync,
+            ):
+                self.assertEqual(module.main(), 0)
+                recorded = status.read_text(encoding="utf-8")
+                data = json.loads(recorded)
+                self.assertEqual(data["published_posts"], 0)
+                self.assertTrue(data["checked_at"].endswith("+08:00"))
+                sync.side_effect = OSError("write failed")
+                self.assertEqual(module.main(), 1)
+                self.assertEqual(status.read_text(encoding="utf-8"), recorded)
+
     def test_pagination_and_incomplete_response(self):
         pages = [json.dumps({"found": 2, "posts": [post(1)]}).encode(), json.dumps({"found": 2, "posts": [post(2)]}).encode()]
         with patch.object(module, "fetch", side_effect=pages):

@@ -1,9 +1,9 @@
-name: Sync WordPress archive quarterly
+name: Sync WordPress archive weekly
 
 on:
   schedule:
-    # January, April, July, October 1 at 09:17 Asia/Taipei (01:17 UTC).
-    - cron: "17 1 1 1,4,7,10 *"
+    # Monday at 09:17 Asia/Taipei (01:17 UTC).
+    - cron: "17 1 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -34,18 +34,19 @@ jobs:
       - name: Test importer
         run: python -m unittest discover -s my-site/scripts/tests -v
       - name: Fetch published articles and images
-        run: python my-site/scripts/sync_wordpress.py
+        run: python my-site/scripts/sync_wordpress.py --record-check
       - name: Refresh categories and validate Jekyll
         working-directory: my-site
         run: |
           bundle install --jobs 4 --retry 3
           bundle exec ruby scripts/generate_category_pages.rb
           bundle exec jekyll build
+          python scripts/check_site_links.py _site --base-path /wordpress --site-url https://leo0331.github.io
       - name: Prepare validated archive changes
         run: |
-          git add my-site/_posts my-site/assets/images my-site/category my-site/categories.markdown
+          git add my-site/_posts my-site/assets/images my-site/category my-site/categories.markdown my-site/_data/wordpress_sync.json
           git diff --cached --binary --full-index --no-ext-diff -- \
-            my-site/_posts my-site/assets/images my-site/category my-site/categories.markdown \
+            my-site/_posts my-site/assets/images my-site/category my-site/categories.markdown my-site/_data/wordpress_sync.json \
             > "$RUNNER_TEMP/wordpress-sync.patch"
       - name: Upload archive patch
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -89,13 +90,14 @@ jobs:
               --include='my-site/assets/images/*.[aA][vV][iI][fF]' \
               --include='my-site/category/*.markdown' \
               --include='my-site/categories.markdown' \
+              --include='my-site/_data/wordpress_sync.json' \
               "$patch"
             git diff --cached --raw --no-renames | awk '$2 != "100644" && $2 != "000000" { exit 1 }'
           fi
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m 'Keep the public archive current with WordPress' -m 'Tested: Importer tests and Jekyll build' -m 'Scope-risk: narrow'
+            git commit -m 'Update the public WordPress archive' -m 'Tested: Importer tests, Jekyll build, and local link checks'
             git push origin HEAD:main
           fi
           echo "ref=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"

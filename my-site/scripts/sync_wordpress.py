@@ -2,7 +2,7 @@
 """Sync public WordPress.com posts without changing the original XML archive."""
 
 import argparse
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 import html
 import json
 from pathlib import Path
@@ -17,6 +17,7 @@ import nh3
 
 SITE = "leolicheng.wordpress.com"
 ROOT = Path(__file__).resolve().parents[1]
+TAIPEI = timezone(timedelta(hours=8))
 URL_RE = re.compile(r'https?://[^\s"\'<>]+')
 IMAGE_PATH = re.compile(
     r'\d{4}/\d{2}/[^/\\:*?"<>|\x00-\x1f]+\.(?:jpg|jpeg|png|gif|webp|avif)',
@@ -210,10 +211,21 @@ def sync(posts, root=ROOT, check=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Report additions/updates without writing posts or images")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true", help="Report additions/updates without writing files")
+    mode.add_argument("--record-check", action="store_true", help="Record the successful source check for the site")
     args = parser.parse_args()
     try:
-        sync(fetch_posts(), check=args.check)
+        posts = fetch_posts()
+        sync(posts, check=args.check)
+        if args.record_check:
+            status = {
+                "checked_at": datetime.now(TAIPEI).isoformat(timespec="seconds"),
+                "published_posts": len(posts),
+            }
+            path = ROOT / "_data" / "wordpress_sync.json"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8", newline="\n")
     except (HTTPError, URLError, TimeoutError, ValueError, KeyError, OSError) as error:
         print(f"Sync failed: {json.dumps(str(error), ensure_ascii=False)}", file=sys.stderr)
         return 1

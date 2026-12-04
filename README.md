@@ -52,16 +52,23 @@ Then open: `http://127.0.0.1:4000/wordpress/`
 ## Automatic WordPress updates
 
 The public source is [leolicheng.wordpress.com](https://leolicheng.wordpress.com/).
-`.github/workflows/sync-wordpress.yml` runs on January, April, July, and October 1
-at approximately **09:17 Asia/Taipei**. It can also run on demand from GitHub
-Actions → **Sync WordPress archive quarterly** → **Run workflow**.
+`.github/workflows/sync-wordpress.yml` runs each Monday at approximately
+**09:17 Asia/Taipei**. It can also run on demand from GitHub Actions →
+**Sync WordPress archive weekly** → **Run workflow**.
 
 The workflow fetches all published posts through the WordPress.com public API,
 imports missing articles with their WordPress categories and tags, downloads
 images hosted on this blog's WordPress media domain, regenerates category pages,
-tests the importer, builds Jekyll, commits archive changes, and deploys GitHub
-Pages. New categories are generated automatically; no manual category code is
-needed. No WordPress password or personal access token is required.
+tests the importer, builds Jekyll, checks local links and images, commits archive
+changes, and deploys GitHub Pages. The article archive shows when WordPress was
+last successfully checked and how many public posts it reported, even if the
+check found no new posts. New categories are generated automatically. No WordPress
+password or personal access token is required.
+
+During the build, links to WordPress posts with archived copies are pointed at
+those copies. Other WordPress links remain available at their original URLs.
+The Pages deployment also checks that local links and images resolve in the
+generated site before publishing it.
 
 The workflow must be on `main`, Actions must be enabled, and repository rules
 must allow `github-actions[bot]` to push to `main`. Pages must use GitHub Actions
@@ -78,6 +85,7 @@ python my-site/scripts/sync_wordpress.py          # import/update
 cd my-site
 bundle exec ruby scripts/generate_category_pages.rb
 bundle exec jekyll build
+python scripts/check_site_links.py _site --base-path /wordpress --site-url https://leo0331.github.io
 ```
 
 Existing XML-imported posts are preserved, including local edits and image

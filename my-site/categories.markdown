@@ -7,7 +7,7 @@ permalink: /categories/
 <ul class="category-index-list">
   <li><a href="{{ '/category/商業理財/' | relative_url }}">商業理財</a> <span>(26)</span></li>
   <li><a href="{{ '/category/電影評論/' | relative_url }}">電影評論</a> <span>(23)</span></li>
-  <li><a href="{{ '/category/投資/' | relative_url }}">投資</a> <span>(14)</span></li>
+  <li><a href="{{ '/category/投資/' | relative_url }}">投資</a> <span>(15)</span></li>
   <li><a href="{{ '/category/自我成長/' | relative_url }}">自我成長</a> <span>(14)</span></li>
   <li><a href="{{ '/category/生醫新知/' | relative_url }}">生醫新知</a> <span>(13)</span></li>
   <li><a href="{{ '/category/職場工作/' | relative_url }}">職場工作</a> <span>(10)</span></li>

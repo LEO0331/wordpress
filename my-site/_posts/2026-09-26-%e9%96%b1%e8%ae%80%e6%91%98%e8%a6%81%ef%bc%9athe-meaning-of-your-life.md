@@ -14,9 +14,9 @@
 }
 ---
 
-{% raw %}
+<div markdown="0">
 
-<figure class="wp-block-image size-large"><a href="{% endraw %}{{ '/assets/images/2026/08/image-6.png' | relative_url }}{% raw %}"><img loading="lazy" width="361" height="551" data-attachment-id="1497" data-permalink="https://leolicheng.wordpress.com/2026/09/26/%e9%96%b1%e8%ae%80%e6%91%98%e8%a6%81%ef%bc%9athe-meaning-of-your-life/image-13/" data-orig-file="{% endraw %}{{ '/assets/images/2026/08/image-6.png' | relative_url }}{% raw %}" data-orig-size="361,551" data-comments-opened="1" data-image-title="image" data-image-description="" data-image-caption="" data-large-file="{% endraw %}{{ '/assets/images/2026/08/image-6.png' | relative_url }}{% raw %}" src="{% endraw %}{{ '/assets/images/2026/08/image-6.png' | relative_url }}{% raw %}" alt="" class="wp-image-1497" srcset="{% endraw %}{{ '/assets/images/2026/08/image-6.png' | relative_url }}{% raw %} 361w, {% endraw %}{{ '/assets/images/2026/08/image-6.png' | relative_url }}{% raw %} 98w, {% endraw %}{{ '/assets/images/2026/08/image-6.png' | relative_url }}{% raw %} 197w" sizes="auto, (max-width: 361px) 100vw, 361px" /></a></figure>
+<figure class="wp-block-image size-large"><a href="{{ '/assets/images/2026/08/image-6.png' | relative_url }}" rel="noopener noreferrer"><img loading="lazy" width="361" height="551" src="{{ '/assets/images/2026/08/image-6.png' | relative_url }}" alt="" class="wp-image-1497" srcset="{{ '/assets/images/2026/08/image-6.png' | relative_url }} 361w, {{ '/assets/images/2026/08/image-6.png' | relative_url }} 98w, {{ '/assets/images/2026/08/image-6.png' | relative_url }} 197w" sizes="auto, (max-width: 361px) 100vw, 361px"></a></figure>
 
 
 
@@ -99,4 +99,4 @@
 
 
 <p class="wp-block-paragraph">書名：The Meaning of Your Life: Finding Purpose in an Age of Emptiness<br>作者：Arthur C. Brooks<br>出版：Portfolio</p>
-{% endraw %}
+</div>

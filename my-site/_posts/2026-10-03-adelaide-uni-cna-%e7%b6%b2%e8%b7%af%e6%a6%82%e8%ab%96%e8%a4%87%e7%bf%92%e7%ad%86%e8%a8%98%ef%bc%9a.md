@@ -14,7 +14,7 @@
 }
 ---
 
-{% raw %}
+<div markdown="0">
 
 <h2 class="wp-block-heading">解題思路</h2>
 
@@ -48,7 +48,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -142,7 +142,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -182,7 +182,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -226,7 +226,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -306,7 +306,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -370,7 +370,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -450,7 +450,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -506,7 +506,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -566,11 +566,11 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
-<h2 class="wp-block-heading">2014：Local DNS 沒有 <a href="http://www.mycom.com.au" rel="nofollow">http://www.mycom.com.au</a> 的 cache，要怎麼找到 IP？</h2>
+<h2 class="wp-block-heading">2014：Local DNS 沒有 <a href="http://www.mycom.com.au" rel="noopener noreferrer">http://www.mycom.com.au</a> 的 cache，要怎麼找到 IP？</h2>
 
 
 
@@ -622,7 +622,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -662,7 +662,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -714,7 +714,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -750,7 +750,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -794,7 +794,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -838,7 +838,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -890,7 +890,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -934,7 +934,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -954,7 +954,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1002,7 +1002,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1038,7 +1038,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1078,7 +1078,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1110,7 +1110,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1142,7 +1142,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1186,7 +1186,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1242,7 +1242,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1302,7 +1302,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1362,7 +1362,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1394,7 +1394,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1454,7 +1454,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1502,7 +1502,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1522,7 +1522,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1558,7 +1558,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1602,7 +1602,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1654,7 +1654,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1694,7 +1694,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1710,7 +1710,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1730,7 +1730,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1778,7 +1778,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1830,7 +1830,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1882,7 +1882,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1918,7 +1918,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -1990,7 +1990,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2034,7 +2034,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2062,7 +2062,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2110,7 +2110,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2150,7 +2150,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2178,7 +2178,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2210,7 +2210,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2242,7 +2242,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2286,7 +2286,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2314,7 +2314,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2354,7 +2354,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2382,7 +2382,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2402,7 +2402,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2446,7 +2446,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2490,7 +2490,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2514,7 +2514,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2562,7 +2562,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2630,7 +2630,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2654,7 +2654,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2714,7 +2714,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2770,7 +2770,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2814,7 +2814,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2878,7 +2878,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2938,7 +2938,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -2982,7 +2982,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -3010,7 +3010,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -3062,7 +3062,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -3122,7 +3122,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -3158,7 +3158,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -3202,7 +3202,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -3234,7 +3234,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -3266,7 +3266,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -3278,7 +3278,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -3346,7 +3346,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -3422,7 +3422,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -3450,7 +3450,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -3502,7 +3502,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -3538,7 +3538,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -3578,7 +3578,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -3622,7 +3622,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -3702,7 +3702,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -3754,7 +3754,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -3822,7 +3822,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -3906,7 +3906,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -3954,7 +3954,7 @@
 
 
 
-<hr class="wp-block-separator has-alpha-channel-opacity" />
+<hr class="wp-block-separator has-alpha-channel-opacity">
 
 
 
@@ -4002,9 +4002,9 @@
 
 
 
-<p class="wp-block-paragraph"><strong>Web App：</strong><a href="https://leo0331.github.io/cna-practice/">CNA Practice — Computer Networks Past Questions</a></p>
+<p class="wp-block-paragraph"><strong>Web App：</strong><a href="https://leo0331.github.io/cna-practice/" rel="noopener noreferrer">CNA Practice — Computer Networks Past Questions</a></p>
 
 
 
 <p class="wp-block-paragraph">之後如果有時間，再把其他年份跟當時留下來的分類筆記慢慢補進去，這篇整理的是當年留下來的考古題與複習資料，主要用途是協助理解概念跟練習題型，不代表現在課程的 syllabus或考試範圍完全一樣。</p>
-{% endraw %}
+</div>

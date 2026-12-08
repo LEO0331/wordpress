@@ -110,6 +110,26 @@ library, full-text index download, tracking or visitor analytics is needed.
 The dashboard is linked from the homepage, archive and book library. The
 existing WordPress sync automatically refreshes the statistics on each build.
 
+## Performance and offline reading
+
+The build optimizes marked local homepage hero, small editorial and article-card
+images along with book covers. It parses rendered HTML rather than depending on
+attribute order. Display copies have content-addressed WebP filenames and byte
+budgets (hero 100 KB, mini 18 KB, card 55 KB, cover 45 KB). Original archived
+images are never modified. Homepage cards use the first available local image
+rather than hotlinking external media.
+
+The service worker uses scope-prefixed, versioned caches with explicit entry
+limits: 24 HTML pages, 32 mutable static assets, 2 indexes, and 96 generated
+images. HTML, indexes, CSS and JS use network-first; content-addressed image
+variants use cache-first. Only successful expected-content-type responses
+are cached. Original full-size images and external requests bypass the worker.
+Uncached offline navigation shows a dedicated offline page; missing non-HTML
+resources fail normally. Activation removes only older caches belonging to this
+scope and the previous named archive cache at the production path. Cache writes
+are best-effort and pruned after each insertion. This is limited offline access,
+not a complete offline mirror of the archive.
+
 ## Local development
 
 Prerequisites:

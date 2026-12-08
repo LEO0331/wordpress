@@ -9,6 +9,7 @@ layout: default
     <p class="deck">{{ site.description | escape_once }}</p>
     <nav class="mast-nav" aria-label="首頁區塊">
       <a href="#lead">封面故事</a>
+      <a href="#book-carousel">閱讀書架</a>
       <a href="#headlines">生活</a>
       <a href="#latest">精選文章</a>
       <a href="{{ '/investing-thoughts/' | relative_url }}">投資思考專欄</a>
@@ -151,6 +152,8 @@ layout: default
           </div>
         </section>
       {% endif %}
+
+      {% include book-carousel.html %}
 
       <section id="headlines" class="headline-ribbon">
         <h3>生活</h3>

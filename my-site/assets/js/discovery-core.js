@@ -38,8 +38,10 @@
       var f = item.fields;
       var score = 0;
       for (var word of words) {
-        var weight = (f.title.includes(word) ? 12 : 0) +
-          (f.topics.includes(word) ? 5 : 0) + (f.body.includes(word) ? 1 : 0);
+        // Count each query token once, using its strongest matching field.
+        // Repeated metadata or body mentions must not inflate relevance.
+        var weight = f.title.includes(word) ? 12 :
+          f.topics.includes(word) ? 5 : f.body.includes(word) ? 1 : 0;
         if (!weight) return null;
         score += weight;
       }

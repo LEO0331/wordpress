@@ -28,3 +28,22 @@ test('snippet centers on body match and handles Unicode', () => {
   assert.ok(core.snippet(body, '投資', 100).startsWith('…'));
   assert.equal(core.snippet('短文', '短', 100), '短文');
 });
+
+test('repeated field matches do not inflate relevance; newer date breaks ties', () => {
+  const entries = [
+    { title: '投資思考', categories: ['投資'], tags: ['投資', 'ETF'], body: '投資 ETF', date: '2024-01-01', url: '/old' },
+    { title: 'ETF 指南', categories: ['投資'], tags: [], body: '', date: '2026-01-01', url: '/new' },
+    { title: '其他主題', categories: ['投資'], tags: ['ETF'], body: '投資 ETF', date: '2026-12-01', url: '/metadata' }
+  ];
+  assert.deepEqual(core.search(core.prepare(entries), '投資 ETF').map(x => x.url),
+    ['/new', '/old', '/metadata']);
+});
+test('complete title phrase outranks split field matches', () => {
+  const entries = [
+    { title: '投資 ETF', date: '2024-01-01', url: '/phrase' },
+    { title: 'ETF 的投資策略', date: '2026-01-01', url: '/split' },
+    { title: '投資', tags: ['ETF'], date: '2026-12-01', url: '/topic' }
+  ];
+  assert.deepEqual(core.search(core.prepare(entries), '投資 ETF').map(x => x.url),
+    ['/phrase', '/split', '/topic']);
+});

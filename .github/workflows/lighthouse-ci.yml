@@ -32,6 +32,10 @@ jobs:
         working-directory: my-site
         run: bundle exec ruby scripts/tests/test_reading_discovery.rb
 
+      - name: Test site search index extraction
+        working-directory: my-site
+        run: bundle exec ruby scripts/tests/test_site_search.rb
+
       - name: Build Jekyll (Lighthouse target)
         working-directory: my-site
         run: bundle exec jekyll build --baseurl ""
@@ -40,10 +44,18 @@ jobs:
         working-directory: my-site
         run: python3 scripts/check_reading_discovery.py _site
 
+      - name: Check rendered search index and library
+        working-directory: my-site
+        run: python3 scripts/check_site_search.py _site
+
       - name: Setup Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "20"
+
+      - name: Test search and library filtering
+        working-directory: my-site
+        run: node --test scripts/tests/discovery-core.test.js
 
       - name: Run Lighthouse CI
         run: npx @lhci/cli@0.13.x autorun --config=.lighthouserc.json

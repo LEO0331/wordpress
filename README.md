@@ -64,6 +64,19 @@ Filter by any assigned category, publication year or text, and sort by newest,
 oldest or title. The full library remains readable without JavaScript.
 Both features rebuild automatically when the WordPress archive is updated.
 
+Production and Lighthouse builds additionally generate WebP thumbnails (up to
+320 × 426 pixels, preserving aspect ratio) in the built site for bookshelf and
+library covers. Original archived article images are unchanged. To reproduce
+this optimization locally after building, run from `my-site` with Python 3.11+:
+
+```bash
+python -m pip install --only-binary=:all: -r scripts/requirements-images.txt
+python scripts/optimize_book_covers.py _site --base-path /wordpress
+```
+
+For a build with `--baseurl ""`, omit `--base-path`. Thumbnails are generated
+only in `_site`, not committed to the source archive.
+
 ## Local development
 
 Prerequisites:

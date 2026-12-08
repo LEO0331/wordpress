@@ -38,7 +38,7 @@ permalink: /books/
         <a class="reading-shelf-link" href="{{ book.url | relative_url | escape_once }}">
           <span class="reading-shelf-cover">
             {% if book.cover %}
-              <img src="{{ book.cover | relative_url | escape_once }}" alt="" loading="lazy" decoding="async" width="144" height="192">
+              <img data-book-cover src="{{ book.cover | relative_url | escape_once }}" alt="" {% if forloop.index <= 2 %}loading="eager"{% if forloop.first %} fetchpriority="high"{% endif %}{% else %}loading="lazy"{% endif %} decoding="async" width="144" height="192">
             {% else %}
               <span class="reading-shelf-placeholder" aria-hidden="true">閱讀筆記</span>
             {% endif %}

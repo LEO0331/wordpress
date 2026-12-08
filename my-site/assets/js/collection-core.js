@@ -86,7 +86,8 @@
       var item = clean(entry);
       if (!item || entry.title.length > 1000 || entry.url.length > 2000 ||
           /%(?:25|0[0-9a-f]|1[0-9a-f]|7f)/i.test(entry.url) ||
-          !/^\d{4}-\d{2}-\d{2}$/.test(item.date) && item.date !== '') {
+          typeof entry.date !== 'string' || (entry.date !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(entry.date)) ||
+          !Number.isFinite(entry.savedAt) || entry.savedAt < 0) {
         throw new Error('Invalid backup');
       }
       return item;

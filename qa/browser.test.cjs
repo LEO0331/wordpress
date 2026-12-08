@@ -132,7 +132,7 @@ test('book filters survive navigation, reload and reset',async()=>{
     assert.equal(new URL(page.url()).searchParams.get('category'),category);
     const href=await visibleCards.first().locator('a').getAttribute('href');
     await visibleCards.first().locator('a').click();
-    await page.waitForURL(origin+href);
+    await page.waitForURL(new URL(href,origin).href);
     await page.goBack();
     await visible(page.locator('#book-library-filters'));
     assert.equal(await page.locator('#book-category').inputValue(),category);
@@ -233,8 +233,8 @@ test('axe-core WCAG A/AA checks for application pages and an article',async()=>{
     for(const relative of paths){
       await go(page,relative);
       await page.evaluate(()=>document.fonts.ready);
-      await page.evaluate(axe.source);
-      const report=await page.evaluate(async()=>await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}));
+      await page.addScriptTag({content:axe.source});
+      const report=await page.evaluate(async()=>await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}));
       for(const v of report.violations) violations.push({page:relative||'/',id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))});
     }
     await fs.writeFile(path.join(results,'axe-report.json'),JSON.stringify(violations,null,2));

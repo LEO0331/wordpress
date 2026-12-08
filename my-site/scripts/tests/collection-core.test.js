@@ -62,8 +62,8 @@ test('reject malformed, unsupported and unsafe backups without changing storage'
   const store=memory();
   core.toggle(store,'',item,1);
   const before=store.getItem(core.key(''));
-  const wrap=items=>JSON.stringify({format:'leo-reading-collection',version:1,items});
-  for (const raw of ['not-json','[]',JSON.stringify({format:'leo-reading-collection',version:2,items:[]}),wrap([{...item,url:'//evil.test'}]),wrap([{...item,url:'/%252e%252e/other'}]),wrap([item,{...item,title:''}]),'x'.repeat(core.MAX_BACKUP_BYTES+1)]) {
+  const wrap=items=>JSON.stringify({format:'leo-reading-collection',version:1,items:items.map(entry=>({savedAt:1,...entry}))});
+  for (const raw of ['not-json','[]',JSON.stringify({format:'leo-reading-collection',version:2,items:[]}),wrap([{...item,url:'//evil.test'}]),wrap([{...item,url:'/%252e%252e/other'}]),wrap([item,{...item,title:''}]),wrap([{...item,date:'not-a-date'}]),wrap([{...item,savedAt:-1}]),'x'.repeat(core.MAX_BACKUP_BYTES+1)]) {
     assert.throws(()=>core.importBackup(store,'',raw),/Invalid backup/);
     assert.equal(store.getItem(core.key('')),before);
   }

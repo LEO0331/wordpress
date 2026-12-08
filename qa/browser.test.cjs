@@ -71,6 +71,8 @@ test('homepage skip link, native More menu, carousel and rediscovery',async()=>{
     const track=page.locator('#book-carousel-track');
     const next=page.locator('[data-carousel-next]');
     await visible(next);
+    assert.ok((await next.getAttribute('aria-label')).includes('下一組'));
+    assert.ok((await page.locator('[data-carousel-prev]').getAttribute('aria-label')).includes('上一組'));
     await next.click();
     await page.waitForFunction(()=>document.querySelector('#book-carousel-track').scrollLeft>0);
     assert.ok(await track.evaluate(el=>el.scrollLeft>0));

@@ -150,6 +150,22 @@ Build validation checks the shared main landmark, skip link and navigation
 destinations on generated content pages. Full keyboard, zoom, screen-reader
 and automated browser accessibility checks remain part of the next QA phase.
 
+## Browser QA and maintenance
+
+The independent Browser QA workflow runs pinned Playwright Chromium and
+axe-core tests against the built production base path. It covers interactive
+reading features, bookmark backup/restore, keyboard focus, mobile reflow,
+JavaScript-disabled browsing and offline behavior. Reports and failure
+screenshots are uploaded as artifacts. The browser tools are CI-only and do
+not ship with the static site. See [maintenance runbook](docs/maintenance-runbook.md)
+for local commands, release gates, manual accessibility checks and routine
+maintenance.
+
+Personal collection supports versioned JSON export and merge-only import,
+with validation, deduplication and the existing 500-item limit. No backup
+file leaves the browser. Styles are organized into ordered SCSS partials
+under `my-site/_sass/archive/`.
+
 ## Local development
 
 Prerequisites:

@@ -8,6 +8,10 @@
   var status = panel.querySelector('[data-collection-status]');
   var list = document.getElementById('collection-list');
   var count = document.getElementById('collection-count');
+  var backupControls = panel.querySelector('[data-backup-controls]');
+  var exportButton = panel.querySelector('[data-export-collection]');
+  var importInput = panel.querySelector('[data-import-collection]');
+  var importButton = panel.querySelector('[data-import-submit]');
 
   function message(text) { if (status) status.textContent = text; }
 
@@ -61,6 +65,7 @@
     try {
       render(core.load(window.localStorage, base));
       message('');
+      if (backupControls) backupControls.hidden = false;
     } catch (_) {
       message('目前無法讀取收藏，請確認瀏覽器允許網站儲存資料。');
     }
@@ -88,6 +93,45 @@
         '無法儲存收藏，請確認瀏覽器允許網站儲存資料。');
     }
   });
+  if (backupControls) {
+    exportButton.addEventListener('click', function () {
+      try {
+        var text = core.exportBackup(window.localStorage, base);
+        var url = URL.createObjectURL(new Blob([text], {type:'application/json'}));
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = 'leo-reading-collection.json';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        message('已建立收藏備份檔案。');
+      } catch (_) { message('無法匯出收藏，請確認瀏覽器允許讀取網站資料。'); }
+    });
+    importInput.addEventListener('change', function () {
+      importButton.disabled = !importInput.files.length;
+    });
+    importButton.addEventListener('click', async function () {
+      var file = importInput.files[0];
+      if (!file) return;
+      importButton.disabled = true;
+      importInput.disabled = true;
+      try {
+        if (file.size > core.MAX_BACKUP_BYTES) throw new Error('Invalid backup');
+        var result = core.importBackup(window.localStorage, base, await file.text());
+        render(result.items);
+        message('已匯入 ' + result.added + ' 篇收藏；略過 ' + result.skipped + ' 篇重複收藏。');
+      } catch (error) {
+        message(error.message === 'Collection full' ? '匯入後將超過 500 篇上限，未變更原有收藏。' :
+          '無法匯入：請確認備份檔案格式及瀏覽器儲存權限，原有收藏未變更。');
+      } finally {
+        importInput.value = '';
+        importInput.disabled = false;
+        importButton.disabled = true;
+        importInput.focus();
+      }
+    });
+  }
   window.addEventListener('storage', function (event) {
     if (event.key === core.key(base) || event.key === null) refresh();
   });

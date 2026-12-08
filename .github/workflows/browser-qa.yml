@@ -1,0 +1,53 @@
+name: Browser QA
+
+"on":
+  pull_request:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1
+        with:
+          ruby-version: "3.4"
+      - name: Install Ruby dependencies
+        working-directory: my-site
+        run: bundle install --jobs 4 --retry 3
+      - name: Install image build dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/site-python"
+          "$RUNNER_TEMP/site-python/bin/python" -m pip install --only-binary=:all: -r my-site/scripts/requirements-images.txt
+          echo "$RUNNER_TEMP/site-python/bin" >> "$GITHUB_PATH"
+      - name: Build and validate production site
+        working-directory: my-site
+        run: bash scripts/build_site.sh /wordpress https://leo0331.github.io
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "20"
+      - name: Install isolated browser QA dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser-qa" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.65.2 axe-core@4.14.1
+          echo "NODE_PATH=$RUNNER_TEMP/browser-qa/node_modules" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/browser-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Browser and accessibility regression tests
+        run: node --test qa/browser.test.cjs
+      - name: Upload browser QA reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-qa-reports
+          path: qa-results/
+          if-no-files-found: ignore

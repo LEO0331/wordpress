@@ -44,3 +44,39 @@ test('rediscover older entries without duplicates, honor book scope and prior ba
   assert.equal(new Set(books.map(x=>x.url)).size,3);
   assert.deepEqual(core.choose([],'all',[],3,()=>0),[]);
 });
+
+test('export and merge backup across bases, preserve existing metadata and deduplicate', () => {
+  const source=memory(), dest=memory();
+  core.toggle(source,'/wordpress',item,123);
+  const other={url:'/other.html',title:'其他',date:'2026-01-01'};
+  core.toggle(source,'/wordpress',other,456);
+  core.toggle(dest,'',{...item,title:'Existing title'},789);
+  const backup=core.exportBackup(source,'/wordpress');
+  const result=core.importBackup(dest,'',backup);
+  assert.equal(result.added,1);
+  assert.equal(result.skipped,1);
+  assert.equal(core.load(dest,'')[0].title,'Existing title');
+  assert.equal(core.importBackup(dest,'',backup).added,0);
+});
+test('reject malformed, unsupported and unsafe backups without changing storage', () => {
+  const store=memory();
+  core.toggle(store,'',item,1);
+  const before=store.getItem(core.key(''));
+  const wrap=items=>JSON.stringify({format:'leo-reading-collection',version:1,items:items.map(entry=>({savedAt:1,...entry}))});
+  for (const raw of ['not-json','[]',JSON.stringify({format:'leo-reading-collection',version:2,items:[]}),wrap([{...item,url:'//evil.test'}]),wrap([{...item,url:'/%252e%252e/other'}]),wrap([item,{...item,title:''}]),wrap([{...item,date:'not-a-date'}]),wrap([{...item,savedAt:-1}]),'x'.repeat(core.MAX_BACKUP_BYTES+1)]) {
+    assert.throws(()=>core.importBackup(store,'',raw),/Invalid backup/);
+    assert.equal(store.getItem(core.key('')),before);
+  }
+});
+test('over-limit or failed storage writes do not partially import', () => {
+  const store=memory();
+  const entries=Array.from({length:core.LIMIT},(_,i)=>({...item,url:'/p'+i}));
+  store.setItem(core.key(''),JSON.stringify(entries));
+  const source=memory();
+  core.toggle(source,'',item,1);
+  const backup=core.exportBackup(source,'');
+  const before=store.getItem(core.key(''));
+  assert.throws(()=>core.importBackup(store,'',backup),/Collection full/);
+  assert.equal(store.getItem(core.key('')),before);
+  assert.throws(()=>core.importBackup({getItem:()=>null,setItem:()=>{throw Error('quota');}},'',backup),/quota/);
+});

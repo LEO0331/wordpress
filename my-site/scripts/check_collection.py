@@ -38,5 +38,6 @@ for entry in catalog:
 library = parse(root / "books/index.html")
 require({target(root, url) for url in library.bookmarks} == {target(root, url, base_path) for url in books}, "Library bookmarks missing")
 require("rediscover-list" in parse(root / "index.html").ids, "Missing rediscovery section")
-require("collection-list" in parse(root / "collection/index.html").ids, "Missing collection page")
+collection = parse(root / "collection/index.html")
+require("collection-list" in collection.ids and "collection-import-file" in collection.ids, "Missing collection page or backup controls")
 print(f"Verified {len(catalog)} catalog articles and {len(books)} library bookmark controls.")

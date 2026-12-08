@@ -7,8 +7,8 @@
   </div>
   <p class="reading-shelf-intro">從近期與歷年閱讀筆記，發現下一本值得閱讀的書。</p>
   <div class="reading-shelf-controls" hidden>
-    <button type="button" data-carousel-prev aria-label="向左瀏覽書架" aria-controls="book-carousel-track">‹ 上一組</button>
-    <button type="button" data-carousel-next aria-label="向右瀏覽書架" aria-controls="book-carousel-track">下一組 ›</button>
+    <button type="button" data-carousel-prev aria-label="上一組：向左瀏覽書架" aria-controls="book-carousel-track"><span aria-hidden="true">‹</span> 上一組</button>
+    <button type="button" data-carousel-next aria-label="下一組：向右瀏覽書架" aria-controls="book-carousel-track">下一組 <span aria-hidden="true">›</span></button>
   </div>
   <ul id="book-carousel-track" class="reading-shelf-track" tabindex="0" aria-label="閱讀書架，橫向捲動">
     {% for book in shelf %}

@@ -33,3 +33,6 @@ my-site/vendor/
 # Python importer bytecode
 __pycache__/
 *.pyc
+
+# Local browser QA artifacts
+/qa-results/

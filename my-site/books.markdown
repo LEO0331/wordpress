@@ -8,7 +8,7 @@ permalink: /books/
 <p>本站共收錄 {{ books.size }} 篇閱讀摘要與英文書評。透過主題與年份探索歷年閱讀筆記。</p>
 
 <div id="book-library" class="discovery-panel" data-collection-base="{{ site.baseurl | escape }}">
-  <p><a href="{{ '/collection/' | relative_url }}">查看個人收藏</a></p>
+  <p><a href="{{ '/collection/' | relative_url }}">查看個人收藏</a> · <a href="{{ '/stats/' | relative_url }}">閱讀統計</a></p>
   <p class="collection-message" data-collection-status role="status"></p>
   <form id="book-library-filters" class="book-library-filters" hidden>
     <div class="book-filter-search">

@@ -13,6 +13,11 @@ layout: default
       {%- if page.author -%}
         • <span itemprop="author" itemscope itemtype="http://schema.org/Person"><span class="p-author h-card" itemprop="name">{{ page.author | escape_once }}</span></span>
       {%- endif -%}</p>
+    <div class="collection-actions" data-collection-base="{{ site.baseurl | escape }}">
+      {% include bookmark-button.html post_url=page.url title=page.title date=page.date %}
+      <a href="{{ '/collection/' | relative_url }}">查看個人收藏</a>
+      <p class="collection-message" data-collection-status role="status"></p>
+    </div>
   </header>
 
   <div class="post-content e-content" itemprop="articleBody">
@@ -27,3 +32,5 @@ layout: default
 </article>
 
 {% include related-posts.html %}
+
+{% include collection-scripts.html %}

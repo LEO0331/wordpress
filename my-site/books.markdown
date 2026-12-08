@@ -7,7 +7,9 @@ permalink: /books/
 {% assign books = site.data.reading_discovery.books %}
 <p>本站共收錄 {{ books.size }} 篇閱讀摘要與英文書評。透過主題與年份探索歷年閱讀筆記。</p>
 
-<div id="book-library" class="discovery-panel">
+<div id="book-library" class="discovery-panel" data-collection-base="{{ site.baseurl | escape }}">
+  <p><a href="{{ '/collection/' | relative_url }}">查看個人收藏</a></p>
+  <p class="collection-message" data-collection-status role="status"></p>
   <form id="book-library-filters" class="book-library-filters" hidden>
     <div class="book-filter-search">
       <label for="book-query">搜尋書名或主題</label>
@@ -47,6 +49,7 @@ permalink: /books/
           <span class="reading-shelf-topic">{{ book.categories | join: '、' | escape_once }}</span>
           <time class="reading-shelf-topic" datetime="{{ book.date | date: '%Y-%m-%d' }}">{{ book.date | date: '%Y-%m-%d' }}</time>
         </a>
+        {% include bookmark-button.html post_url=book.url title=book.title date=book.date %}
       </li>
     {% endfor %}
   </ul>
@@ -55,3 +58,5 @@ permalink: /books/
 
 <script src="{{ '/assets/js/discovery-core.js' | relative_url }}" defer></script>
 <script src="{{ '/assets/js/book-library.js' | relative_url }}" defer></script>
+
+{% include collection-scripts.html %}

@@ -1,0 +1,11 @@
+---
+layout: null
+sitemap: false
+permalink: /reading-catalog.json
+---
+{%- assign book_urls = site.data.reading_discovery.books | map: 'url' -%}
+[
+{%- for entry in site.data.site_search -%}
+  {"url":{{ entry.url | jsonify }},"title":{{ entry.title | jsonify }},"date":{{ entry.date | jsonify }},"book":{% if book_urls contains entry.url %}true{% else %}false{% endif %}}{% unless forloop.last %},{% endunless %}
+{%- endfor -%}
+]

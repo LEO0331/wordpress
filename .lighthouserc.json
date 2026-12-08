@@ -9,7 +9,8 @@
         "http://127.0.0.1:4173/archive/",
         "http://127.0.0.1:4173/categories/",
         "http://127.0.0.1:4173/search/",
-        "http://127.0.0.1:4173/books/"
+        "http://127.0.0.1:4173/books/",
+        "http://127.0.0.1:4173/collection/"
       ]
     },
     "assert": {

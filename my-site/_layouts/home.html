@@ -11,6 +11,8 @@ layout: default
       <a href="#lead">封面故事</a>
       <a href="#book-carousel">閱讀書架</a>
       <a href="{{ '/search/' | relative_url }}">全站搜尋</a>
+      <a href="#rediscover">隨機重溫</a>
+      <a href="{{ '/collection/' | relative_url }}">個人收藏</a>
       <a href="#headlines">生活</a>
       <a href="#latest">精選文章</a>
       <a href="{{ '/investing-thoughts/' | relative_url }}">投資思考專欄</a>
@@ -279,6 +281,8 @@ layout: default
           {% endfor %}
         </ul>
       </section>
+
+      {% include rediscover.html %}
 
       <section class="sidebar-card">
         <h3>主題分類</h3>

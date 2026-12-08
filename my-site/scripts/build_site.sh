@@ -20,4 +20,5 @@ python scripts/check_reading_discovery.py _site "$base_path"
 python scripts/check_site_search.py _site "$base_path"
 python scripts/check_collection.py _site "$base_path"
 python scripts/check_reading_stats.py _site
+python scripts/check_accessibility_markup.py _site "$base_path"
 echo "Build and validation completed for ${base_path:-/}."

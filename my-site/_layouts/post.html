@@ -20,9 +20,18 @@ layout: default
     </div>
   </header>
 
+  <nav class="article-toc" aria-label="文章目錄" hidden>
+    <details>
+      <summary>文章目錄</summary>
+      <ul id="article-toc-list"></ul>
+    </details>
+  </nav>
+
   <div class="post-content e-content" itemprop="articleBody">
     {{ content }}
   </div>
+
+  <p class="article-back-top"><a href="#main-content">回到文章頂端 ↑</a></p>
 
   {%- if site.disqus.shortname -%}
     {%- include disqus_comments.html -%}
@@ -34,3 +43,5 @@ layout: default
 {% include related-posts.html %}
 
 {% include collection-scripts.html %}
+
+<script src="{{ '/assets/js/article-navigation.js' | relative_url }}" defer></script>

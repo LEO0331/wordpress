@@ -31,6 +31,8 @@ check(data["books"].map { |book| book["url"] } == [a.url, b.url], "book classifi
 check(data["books"].first["book_title"] == "測試書籍", "book prefix removal")
 check(data["books"].first["cover"] == "/assets/images/cover.jpg", "local cover extraction")
 check(data["books"].last["cover"].nil?, "missing cover falls back")
+check(data["images"][a.url] == "/assets/images/cover.jpg" && data["images"][b.url].nil?, "homepage image map uses local covers")
+check(data["images"].keys.sort == [a.url,b.url,c.url,d.url,e.url].sort, "all public posts mapped")
 check(data["related"][a.url].map { |item| item["url"] } == [e.url, c.url, b.url], "rank by overlap, exclude self and unrelated")
 check(data["related"][d.url].empty?, "no unrelated filler")
 check(data["shelf"].size == 2, "small archive handled")
@@ -43,5 +45,5 @@ shelf = large["shelf"]
 check(shelf.size == 12 && shelf.map { |book| book["url"] }.uniq.size == 12, "bounded unique shelf")
 check(shelf.map { |book| book["date"].year }.uniq.size > 2, "older years included")
 check(shelf.first["url"] == large["books"].first["url"], "newest review first")
-check(ReadingDiscovery.build([], local) == { "books" => [], "shelf" => [], "related" => {} }, "empty archive handled")
+check(ReadingDiscovery.build([], local) == { "images" => {}, "books" => [], "shelf" => [], "related" => {} }, "empty archive handled")
 puts "Reading discovery selection verified."

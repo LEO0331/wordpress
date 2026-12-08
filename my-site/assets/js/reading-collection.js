@@ -19,8 +19,9 @@
       var active = saved.has(url);
       button.hidden = false;
       button.setAttribute('aria-pressed', String(active));
-      button.setAttribute('aria-label', (active ? '取消收藏：' : '收藏：') + button.dataset.bookmarkTitle);
-      button.textContent = active ? '已收藏' : '收藏';
+      // Keep the accessible name constant; aria-pressed conveys state.
+      button.setAttribute('aria-label', '收藏：' + button.dataset.bookmarkTitle);
+      button.textContent = '收藏';
     });
     if (!list) return;
     var fragment = document.createDocumentFragment();

@@ -77,6 +77,22 @@ python scripts/optimize_book_covers.py _site --base-path /wordpress
 For a build with `--baseurl ""`, omit `--base-path`. Thumbnails are generated
 only in `_site`, not committed to the source archive.
 
+## Rediscovery and personal collection (隨機重溫 / 個人收藏)
+
+The homepage sidebar offers three older articles at a time, with an optional
+book-review scope. It initially shows static archive links; requesting another
+group loads a compact metadata-only catalog (`/reading-catalog.json`). Picks
+come from the older half of the selected archive when it is large enough,
+avoiding the preceding group where possible. No full-text index is fetched.
+
+Article pages and the book library provide bookmark toggles. The
+`/collection/` page lists saved articles and allows removing them. The
+collection is stored in browser localStorage, scoped to the site's base path,
+with a 500-item limit. No account, backend, or cross-device synchronization is
+provided. Clearing site data removes bookmarks; storage failures show an
+explicit message. All normal reading and archive links remain usable without
+JavaScript. The catalog is rebuilt from public posts during Jekyll builds.
+
 ## Local development
 
 Prerequisites:

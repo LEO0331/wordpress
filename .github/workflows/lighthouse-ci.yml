@@ -64,6 +64,10 @@ jobs:
         working-directory: my-site
         run: python3 scripts/check_site_search.py _site
 
+      - name: Check collection and rediscovery markup
+        working-directory: my-site
+        run: python3 scripts/check_collection.py _site
+
       - name: Setup Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -71,7 +75,7 @@ jobs:
 
       - name: Test search and library filtering
         working-directory: my-site
-        run: node --test scripts/tests/discovery-core.test.js
+        run: node --test scripts/tests/discovery-core.test.js scripts/tests/collection-core.test.js
 
       - name: Run Lighthouse CI
         run: npx @lhci/cli@0.13.x autorun --config=.lighthouserc.json

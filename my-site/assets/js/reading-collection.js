@@ -1,0 +1,94 @@
+(function () {
+  'use strict';
+  var core = window.CollectionCore;
+  var panel = document.querySelector('[data-collection-base]');
+  if (!core || !panel) return;
+  var base = panel.dataset.collectionBase.replace(/\/$/, '');
+  var buttons = Array.from(panel.querySelectorAll('[data-bookmark-url]'));
+  var status = panel.querySelector('[data-collection-status]');
+  var list = document.getElementById('collection-list');
+  var count = document.getElementById('collection-count');
+
+  function message(text) { if (status) status.textContent = text; }
+
+  function render(items, focusIndex) {
+    var saved = new Set(items.map(item => item.url));
+    buttons.forEach(function (button) {
+      var url = core.canonicalPath(button.dataset.bookmarkUrl);
+      if (!url) return;
+      var active = saved.has(url);
+      button.hidden = false;
+      button.setAttribute('aria-pressed', String(active));
+      button.setAttribute('aria-label', (active ? '取消收藏：' : '收藏：') + button.dataset.bookmarkTitle);
+      button.textContent = active ? '已收藏' : '收藏';
+    });
+    if (!list) return;
+    var fragment = document.createDocumentFragment();
+    items.forEach(function (item) {
+      var li = document.createElement('li');
+      var heading = document.createElement('h2');
+      var a = document.createElement('a');
+      a.href = base + item.url;
+      a.textContent = item.title;
+      heading.appendChild(a);
+      li.appendChild(heading);
+      if (item.date) {
+        var date = document.createElement('p');
+        date.className = 'meta';
+        date.textContent = item.date;
+        li.appendChild(date);
+      }
+      var remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'bookmark-button';
+      remove.textContent = '取消收藏';
+      remove.setAttribute('aria-label', '取消收藏：' + item.title);
+      remove.dataset.removeBookmark = item.url;
+      li.appendChild(remove);
+      fragment.appendChild(li);
+    });
+    list.replaceChildren(fragment);
+    count.textContent = items.length ? '共 ' + items.length + ' 篇收藏' : '目前沒有收藏。';
+    if (typeof focusIndex === 'number') {
+      var next = list.children[Math.min(focusIndex, list.children.length - 1)];
+      if (next) next.querySelector('button').focus();
+      else { count.tabIndex = -1; count.focus(); }
+    }
+  }
+
+  function refresh() {
+    try {
+      render(core.load(window.localStorage, base));
+      message('');
+    } catch (_) {
+      message('目前無法讀取收藏，請確認瀏覽器允許網站儲存資料。');
+    }
+  }
+
+  panel.addEventListener('click', function (event) {
+    var button = event.target.closest('button[data-bookmark-url], button[data-remove-bookmark]');
+    if (!button || !panel.contains(button)) return;
+    try {
+      var item;
+      var focusIndex;
+      if (button.dataset.removeBookmark) {
+        var items = core.load(window.localStorage, base);
+        item = items.find(value => value.url === button.dataset.removeBookmark);
+        if (!item) { refresh(); return; }
+        focusIndex = Array.from(list.children).indexOf(button.closest('li'));
+      } else {
+        item = { url: button.dataset.bookmarkUrl, title: button.dataset.bookmarkTitle, date: button.dataset.bookmarkDate };
+      }
+      var result = core.toggle(window.localStorage, base, item, Date.now());
+      render(result.items, focusIndex);
+      message(result.saved ? '已加入收藏。' : '已取消收藏。');
+    } catch (error) {
+      message(error.message === 'Collection full' ? '收藏已達上限（500 篇），請先移除部分文章。' :
+        '無法儲存收藏，請確認瀏覽器允許網站儲存資料。');
+    }
+  });
+  window.addEventListener('storage', function (event) {
+    if (event.key === core.key(base) || event.key === null) refresh();
+  });
+  refresh();
+})();

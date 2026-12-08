@@ -1,0 +1,25 @@
+<section id="rediscover" class="sidebar-card rediscover" aria-labelledby="rediscover-heading" data-rediscover data-base-url="{{ site.baseurl | escape }}" data-catalog-url="{{ '/reading-catalog.json' | relative_url }}">
+  <h3 id="rediscover-heading">隨機重溫</h3>
+  <p class="rediscover-intro">從歷年的文章中，重新發現值得閱讀的內容。</p>
+  <ul id="rediscover-list" class="compact-list">
+    {% assign older_posts = site.posts | reverse %}
+    {% for post in older_posts limit:3 %}
+      <li>
+        <a href="{{ post.url | relative_url | escape_once }}">{{ post.title | escape_once }}</a>
+        <span>{{ post.date | date: '%Y-%m-%d' }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+  <div data-rediscover-controls hidden>
+    <label for="rediscover-scope">探索範圍</label>
+    <select id="rediscover-scope">
+      <option value="all">全部舊文</option>
+      <option value="books">閱讀摘要</option>
+    </select>
+    <button type="button" class="bookmark-button" data-rediscover-next>換一組文章</button>
+  </div>
+  <p class="collection-message" role="status" data-rediscover-status></p>
+  <p class="topic-all"><a href="{{ '/archive/' | relative_url }}">瀏覽文章彙整</a></p>
+</section>
+<script src="{{ '/assets/js/collection-core.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/rediscover.js' | relative_url }}" defer></script>

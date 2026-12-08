@@ -1,0 +1,102 @@
+---
+layout: page
+title: 閱讀統計
+description: 歷年文章與書評的發佈趨勢、主題分類與閱讀興趣。
+permalink: /stats/
+---
+
+{% assign stats = site.data.reading_stats %}
+<div class="reading-stats">
+  <p>從歷年發佈的文章與閱讀摘要，回顧本站的寫作歷程與閱讀主題。</p>
+  <nav class="stats-links" aria-label="閱讀統計相關頁面">
+    <a href="{{ '/archive/' | relative_url }}">文章彙整</a>
+    <a href="{{ '/books/' | relative_url }}">閱讀書庫</a>
+    <a href="{{ '/categories/' | relative_url }}">文章分類</a>
+  </nav>
+  <section class="stats-panel" aria-labelledby="stats-overview">
+    <h2 id="stats-overview">封存總覽</h2>
+    <dl class="stats-kpis">
+      <div><dt>全部文章</dt><dd data-stat="total">{{ stats.total }}</dd></div>
+      <div><dt>閱讀摘要與書評</dt><dd data-stat="books">{{ stats.books }}</dd></div>
+      <div><dt>其他文章</dt><dd data-stat="other">{{ stats.other }}</dd></div>
+      <div><dt>書評占比</dt><dd><span data-stat="book-share">{{ stats.book_share }}</span>%</dd></div>
+      <div><dt>文章分類</dt><dd data-stat="category-count">{{ stats.category_count }}</dd></div>
+      <div><dt>有發文的年份</dt><dd data-stat="active-years">{{ stats.active_years }}</dd></div>
+    </dl>
+    {% if stats.first_date %}
+      <p class="stats-note">文章發佈期間：<time datetime="{{ stats.first_date }}" data-stat="first-date">{{ stats.first_date }}</time> 至 <time datetime="{{ stats.last_date }}" data-stat="last-date">{{ stats.last_date }}</time></p>
+    {% endif %}
+    {% assign sync = site.data.wordpress_sync %}
+    {% if sync.checked_at %}
+      <p class="stats-note">最近一次 WordPress 更新檢查：<time datetime="{{ sync.checked_at | escape }}">{{ sync.checked_at | date: "%Y-%m-%d %H:%M" }}</time>（台北時間）。</p>
+    {% endif %}
+  </section>
+
+  <section class="stats-panel" aria-labelledby="stats-annual">
+    <h2 id="stats-annual">年度發佈趨勢</h2>
+    <p class="stats-note">各年全部文章與其中的書評篇數；圖條以最高年度文章數為共同尺度。</p>
+    {% if stats.annual.size > 0 %}
+      <p class="stats-legend"><span class="stats-key stats-key-all" aria-hidden="true"></span> 全部文章 <span class="stats-key stats-key-book" aria-hidden="true"></span> 其中書評</p>
+      <table class="stats-table stats-annual-table">
+        <caption>各年度文章數及書評數</caption>
+        <thead><tr><th scope="col">年份</th><th scope="col">全部</th><th scope="col">書評</th><th scope="col">趨勢</th></tr></thead>
+        <tbody>
+        {% for row in stats.annual %}
+          <tr data-stats-year="{{ row.year }}" data-total="{{ row.count }}" data-books="{{ row.books }}">
+            <th scope="row">{{ row.year }}</th><td>{{ row.count }}</td><td>{{ row.books }}</td>
+            <td class="stats-chart-cell"><div class="stats-track" aria-hidden="true"><span class="stats-bar stats-bar-all" style="width: {{ row.width }}%"></span></div><div class="stats-track" aria-hidden="true"><span class="stats-bar stats-bar-book" style="width: {{ row.book_width }}%"></span></div></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>目前尚無文章。</p>
+    {% endif %}
+  </section>
+
+  <div class="stats-distributions">
+    <section class="stats-panel" aria-labelledby="stats-categories">
+      <h2 id="stats-categories">全部文章主題</h2>
+      {% include stats-categories.html rows=stats.categories kind="all" %}
+    </section>
+    <section class="stats-panel" aria-labelledby="stats-book-categories">
+      <h2 id="stats-book-categories">書評主題分布</h2>
+      {% include stats-categories.html rows=stats.book_categories kind="books" %}
+    </section>
+  </div>
+
+  <section class="stats-panel" aria-labelledby="stats-interests">
+    <h2 id="stats-interests">歷年閱讀主題</h2>
+    <p class="stats-note">依書評發佈年份列出最多文章的前三個分類；同篇書評可以屬於多個主題。</p>
+    {% if stats.annual.size > 0 %}
+      <table class="stats-table stats-interests-table">
+        <caption>各年度書評與主要分類</caption>
+        <thead><tr><th scope="col">年份</th><th scope="col">書評</th><th scope="col">主要分類（篇）</th></tr></thead>
+        <tbody>
+        {% for row in stats.annual reversed %}
+          <tr><th scope="row">{{ row.year }}</th><td>{{ row.books }}</td><td>
+            {% if row.topics.size > 0 %}
+              <ul class="stats-topic-list">
+                {% for topic in row.topics %}
+                  <li data-interest-year="{{ row.year }}" data-category="{{ topic.name | escape }}" data-count="{{ topic.count }}">{{ topic.name | escape_once }}（{{ topic.count }}）</li>
+                {% endfor %}
+              </ul>
+            {% elsif row.books > 0 %}
+              無分類資料
+            {% else %}
+              無書評
+            {% endif %}
+          </td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>目前尚無書評。</p>
+    {% endif %}
+  </section>
+  <section class="stats-panel" aria-labelledby="stats-method">
+    <h2 id="stats-method">統計方式</h2>
+    <p>統計範圍為本站已發佈的封存文章，以文章的發佈日期為準。書評沿用閱讀書庫的分類方式（標題以「閱讀摘要」或 Book Review 開頭並接冒號）。每篇文章在同一分類中只計一次，但多重分類會分別計數，因此分類篇數加總可能超過文章總數。書評篇數不等於實際閱讀書籍數，發佈年份也不代表完成閱讀的年份。</p>
+    <p>資料於 Jekyll 建置時更新，不記錄訪客行為、閱讀時間或個人收藏資料。</p>
+  </section>
+</div>

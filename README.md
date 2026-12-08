@@ -93,6 +93,23 @@ provided. Clearing site data removes bookmarks; storage failures show an
 explicit message. All normal reading and archive links remain usable without
 JavaScript. The catalog is rebuilt from public posts during Jekyll builds.
 
+## Reading statistics (閱讀統計)
+
+`/stats/` summarizes the public archive: article and book-review totals,
+review share, active publication years, annual article and review counts
+(including years with zero posts), all-article and book-review category
+distributions, and up to three leading book-review categories per year.
+The dashboard uses the same book classification as the reading library,
+counts each post once per distinct category, and labels dates as publication
+dates rather than dates books were read. Multiple category assignments can
+make category totals exceed article totals.
+
+The Jekyll build generates all statistics from the current archive. Charts are
+server-rendered HTML/CSS with visible numeric values; no JavaScript chart
+library, full-text index download, tracking or visitor analytics is needed.
+The dashboard is linked from the homepage, archive and book library. The
+existing WordPress sync automatically refreshes the statistics on each build.
+
 ## Local development
 
 Prerequisites:

@@ -4,7 +4,7 @@ title: 文章彙整
 permalink: /archive/
 ---
 
-<p>這裡整理本站所有文章，依發佈日期由新到舊排列，方便快速查閱。</p>
+<p>這裡整理本站所有文章，依發佈日期由新到舊排列，方便快速查閱。<a href="{{ '/stats/' | relative_url }}">查看歷年閱讀統計</a>。</p>
 
 {% assign wordpress_sync = site.data.wordpress_sync %}
 {% if wordpress_sync.checked_at %}

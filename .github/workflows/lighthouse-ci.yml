@@ -36,6 +36,10 @@ jobs:
         working-directory: my-site
         run: bundle exec ruby scripts/tests/test_site_search.rb
 
+      - name: Test reading statistics aggregation
+        working-directory: my-site
+        run: bundle exec ruby scripts/tests/test_reading_stats.rb
+
       - name: Setup Python for cover optimization
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
@@ -67,6 +71,10 @@ jobs:
       - name: Check collection and rediscovery markup
         working-directory: my-site
         run: python3 scripts/check_collection.py _site
+
+      - name: Check rendered reading statistics
+        working-directory: my-site
+        run: python3 scripts/check_reading_stats.py _site
 
       - name: Setup Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4

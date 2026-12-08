@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Independently reconcile rendered statistics against public archive indexes."""
 from collections import Counter, defaultdict
+from decimal import Decimal, ROUND_HALF_UP
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -72,7 +73,7 @@ def main(root):
         "total": len(search),
         "books": len(book_urls),
         "other": len(search) - len(book_urls),
-        "book-share": round(100 * len(book_urls) / len(search), 1) if search else 0.0,
+        "book-share": float((Decimal(100) * len(book_urls) / len(search)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)) if search else 0.0,
         "category-count": len(all_categories),
         "active-years": len(by_year),
     }

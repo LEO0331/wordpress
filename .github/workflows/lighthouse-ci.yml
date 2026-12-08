@@ -28,9 +28,17 @@ jobs:
         working-directory: my-site
         run: bundle install --jobs 4 --retry 3
 
+      - name: Test reading discovery selection
+        working-directory: my-site
+        run: bundle exec ruby scripts/tests/test_reading_discovery.rb
+
       - name: Build Jekyll (Lighthouse target)
         working-directory: my-site
         run: bundle exec jekyll build --baseurl ""
+
+      - name: Check rendered bookshelf and related reading
+        working-directory: my-site
+        run: python3 scripts/check_reading_discovery.py _site
 
       - name: Setup Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4

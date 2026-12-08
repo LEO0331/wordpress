@@ -32,6 +32,21 @@ without Web Audio show an unavailable message; reading the site still works.
 The player lives in `my-site/assets/js/reading-sounds.js`, with controls in
 `my-site/_includes/footer.html` and styles in `my-site/assets/main.scss`.
 
+## Reading discovery (閱讀書架 / 延伸閱讀)
+
+The homepage bookshelf alternates up to six recent book reviews and six older
+reviews selected across publication years. The complete list is available at
+`/books/`. Book reviews are identified by their 閱讀摘要 or Book Review title
+prefix. Covers use the first available locally archived image; a text placeholder
+is displayed when no local image exists. The shelf supports touch, keyboard and
+optional previous/next buttons, with no autoplay or third-party carousel library.
+
+Post pages show up to four other articles ranked by shared categories and tags
+(tags carry slightly more weight; ties prefer recent posts). The current article
+is excluded, and no unrelated filler is displayed. Both sections are generated
+at build time by `my-site/_plugins/reading_discovery.rb` so newly synchronized
+posts participate automatically without editing their WordPress-managed metadata.
+
 ## Local development
 
 Prerequisites:

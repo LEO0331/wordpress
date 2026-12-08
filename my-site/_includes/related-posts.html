@@ -1,0 +1,15 @@
+{% assign related = site.data.reading_discovery.related[page.url] %}
+{% if related and related.size > 0 %}
+<section class="related-reading" aria-labelledby="related-reading-heading">
+  <h2 id="related-reading-heading">延伸閱讀</h2>
+  <p class="related-reading-intro">探索相同主題的其他文章。</p>
+  <ul id="related-reading-list" class="related-reading-list">
+    {% for item in related %}
+      <li>
+        <a href="{{ item.url | relative_url | escape_once }}">{{ item.title | escape_once }}</a>
+        <p class="meta"><time datetime="{{ item.date | date_to_xmlschema }}">{{ item.date | date: "%Y-%m-%d" }}</time>{% if item.categories.size > 0 %} · {{ item.categories | join: '、' | escape_once }}{% endif %}</p>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}

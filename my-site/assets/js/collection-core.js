@@ -64,6 +64,48 @@
     return { items: items, saved: !exists };
   }
 
+  var BACKUP_FORMAT = 'leo-reading-collection';
+  var MAX_BACKUP_BYTES = 4 * 1024 * 1024;
+
+  function exportBackup(storage, base) {
+    return JSON.stringify({ format: BACKUP_FORMAT, version: 1,
+      items: load(storage, base) }, null, 2);
+  }
+
+  function importBackup(storage, base, raw) {
+    // Validate the entire backup before writing anything. Existing bookmarks
+    // and their metadata take precedence; imported entries only add new URLs.
+    if (typeof raw !== 'string' || new TextEncoder().encode(raw).length > MAX_BACKUP_BYTES) {
+      throw new Error('Invalid backup');
+    }
+    var backup;
+    try { backup = JSON.parse(raw); } catch (_) { throw new Error('Invalid backup'); }
+    if (!backup || backup.format !== BACKUP_FORMAT || backup.version !== 1 ||
+        !Array.isArray(backup.items) || backup.items.length > LIMIT) throw new Error('Invalid backup');
+    var incoming = backup.items.map(function (entry) {
+      var item = clean(entry);
+      if (!item || entry.title.length > 1000 || entry.url.length > 2000 ||
+          /%(?:25|0[0-9a-f]|1[0-9a-f]|7f)/i.test(entry.url) ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(item.date) && item.date !== '') {
+        throw new Error('Invalid backup');
+      }
+      return item;
+    });
+    var items = load(storage, base);
+    var seen = new Set(items.map(item => item.url));
+    var added = 0;
+    incoming.forEach(function (item) {
+      if (!seen.has(item.url)) {
+        seen.add(item.url);
+        items.push(item);
+        added += 1;
+      }
+    });
+    if (items.length > LIMIT) throw new Error('Collection full');
+    if (added) storage.setItem(key(base), JSON.stringify(items));
+    return { items: items, added: added, skipped: incoming.length - added };
+  }
+
   function choose(entries, scope, previous, count, random) {
     var unique = new Map();
     entries.forEach(function (entry) {
@@ -86,5 +128,6 @@
   }
 
   return { canonicalPath: canonicalPath, parse: parse, key: key, load: load,
-    toggle: toggle, choose: choose, LIMIT: LIMIT };
+    toggle: toggle, choose: choose, exportBackup: exportBackup, importBackup: importBackup,
+    MAX_BACKUP_BYTES: MAX_BACKUP_BYTES, LIMIT: LIMIT };
 });

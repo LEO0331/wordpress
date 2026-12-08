@@ -81,6 +81,7 @@ module ReadingDiscovery
                         "cover" => cover(post, local_images))
     end
     {
+      "images" => ordered.to_h { |post| [post.url, cover(post, local_images)] },
       "books" => books,
       "shelf" => bookshelf(books),
       "related" => ordered.to_h { |post| [post.url, related(post, ordered)] }

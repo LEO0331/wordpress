@@ -41,33 +41,39 @@ def require(condition, message):
         raise SystemExit(message)
 
 
-def target(root, href):
+def target(root, href, base_path=""):
     url = urlsplit(href)
     require(not url.scheme and not url.netloc and url.path.startswith("/"),
             f"Expected local root-relative link: {href}")
-    path = (root / unquote(url.path).lstrip("/")).resolve()
+    base = "/" + base_path.strip("/") if base_path.strip("/") else ""
+    decoded = unquote(url.path)
+    require(not base or decoded.startswith(base + "/"), f"Link outside site base path: {href}")
+    path = (root / decoded[len(base):].lstrip("/")).resolve()
     if path.is_dir():
         path = path / "index.html"
     require(path.is_relative_to(root) and path.is_file(), f"Missing target: {href}")
     return path
 
 
-def main(root):
+def main(root, base_path=""):
     root = root.resolve()
     home = read(root / "index.html").get("book-carousel-track")
     archive = read(root / "books" / "index.html").get("book-archive-list")
     require(home and 1 <= len(home["links"]) <= 12, "Invalid homepage bookshelf")
     require(archive and len(archive["links"]) >= len(home["links"]), "Missing book archive")
-    archive_links = {target(root, link) for link in archive["links"]}
+    archive_links = {target(root, link, base_path) for link in archive["links"]}
     require(len(archive_links) == len(archive["links"]), "Duplicate book archive links")
-    shelf_links = [target(root, link) for link in home["links"]]
+    shelf_links = [target(root, link, base_path) for link in home["links"]]
     require(len(set(shelf_links)) == len(shelf_links), "Duplicate shelf links")
     require(set(shelf_links) <= archive_links, "Shelf includes non-book links")
     require(home["images"], "No local book covers were rendered")
     require(archive["images"], "No local library covers were rendered")
     for image in home["images"] + archive["images"]:
-        require(image.startswith("/assets/images/"), f"Non-local book cover: {image}")
-        target(root, image)
+        base = "/" + base_path.strip("/") if base_path.strip("/") else ""
+        require(image.startswith(base + "/assets/images/book-covers/"), f"Non-optimized book cover: {image}")
+        cover = target(root, image, base_path)
+        require(cover.suffix == ".webp" and cover.stat().st_size <= 45_000,
+                f"Invalid optimized cover: {image}")
 
     related_pages = 0
     for page in root.rglob("*.html"):
@@ -75,7 +81,7 @@ def main(root):
         if not related:
             continue
         related_pages += 1
-        links = [target(root, link) for link in related["links"]]
+        links = [target(root, link, base_path) for link in related["links"]]
         require(1 <= len(links) <= 4, f"Invalid related count: {page}")
         require(page.resolve() not in links, f"Self recommendation: {page}")
         require(len(set(links)) == len(links), f"Duplicate recommendation: {page}")
@@ -85,4 +91,4 @@ def main(root):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), sys.argv[2] if len(sys.argv) > 2 else "")

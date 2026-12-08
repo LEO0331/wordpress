@@ -1,6 +1,6 @@
 name: Sync WordPress archive weekly
 
-on:
+"on":
   schedule:
     # Monday at 09:17 Asia/Taipei (01:17 UTC).
     - cron: "17 1 * * 1"
@@ -40,9 +40,7 @@ jobs:
         run: |
           bundle install --jobs 4 --retry 3
           bundle exec ruby scripts/generate_category_pages.rb
-          bundle exec jekyll build
-          python scripts/optimize_book_covers.py _site --base-path /wordpress
-          python scripts/check_site_links.py _site --base-path /wordpress --site-url https://leo0331.github.io
+          bash scripts/build_site.sh /wordpress https://leo0331.github.io
       - name: Prepare validated archive changes
         run: |
           git add my-site/_posts my-site/assets/images my-site/category my-site/categories.markdown my-site/_data/wordpress_sync.json

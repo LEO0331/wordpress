@@ -127,6 +127,46 @@ bundle exec jekyll serve
 
 Then open: `http://127.0.0.1:4000/wordpress/`
 
+## Build and release quality gates
+
+The shared build command is used by Lighthouse CI, GitHub Pages deployment
+and weekly WordPress synchronization. Install the Ruby dependencies and image
+dependency first, using a Python virtual environment. From `my-site`:
+
+```bash
+bundle install
+python -m pip install --only-binary=:all: -r scripts/requirements-images.txt
+bash scripts/build_site.sh /wordpress https://leo0331.github.io
+bash scripts/build_site.sh "" https://archive.invalid
+```
+
+Each build generates the site and WebP covers, checks local links and images,
+validates rendered bookshelf and related reading, checks search and collection
+indexes, and reconciles dashboard counts. The production base path is tested
+first in CI; the root build then supplies Lighthouse's static server. The
+synthetic origin in the root check avoids interpreting absolute links to the
+production project as root-build links. The production-origin build verifies
+those links separately. Lighthouse still checks all eight pages against the
+existing 90-point thresholds. The independent Workflow lint job checks the
+workflow definitions using a pinned actionlint version, even when another
+workflow cannot initialize.
+
+Release procedure: do not merge a feature PR until **Workflow lint /
+workflow-lint** and **Lighthouse CI / lighthouse** pass. Verify the successful
+Pages deployment on main after merging. A failed build must not upload a Pages
+artifact. For a failed workflow with no jobs, inspect the Actions run's
+annotations/invalid-workflow message; job logs cannot diagnose a workflow that
+never started.
+
+Repository rulesets/branch protection are repository settings, not files in
+this PR. Once the new checks have passed, configure required status checks
+for main in GitHub Settings → Rules → Rulesets or Branches, if available.
+**Do not enable a blanket PR-only rule without accounting for the scheduled
+WordPress sync:** it currently commits validated archive changes directly to
+main. Use an explicitly authorized automation bypass or move synchronization
+to a separate automated PR workflow before enforcing that rule. Never weaken
+CI to permit a failed feature PR.
+
 ## Automatic WordPress updates
 
 The public source is [leolicheng.wordpress.com](https://leolicheng.wordpress.com/).

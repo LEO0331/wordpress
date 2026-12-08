@@ -1,0 +1,22 @@
+<header class="site-header archive-header" id="site-top" tabindex="-1">
+  <div class="wrapper archive-header-inner">
+    <a class="site-title" rel="author" href="{{ '/' | relative_url }}">{{ site.title | escape }}</a>
+    <nav class="archive-navigation" aria-label="網站主導覽">
+      {% assign primary = '首頁|/;閱讀書庫|/books/;文章彙整|/archive/;投資思考|/investing-thoughts/;全站搜尋|/search/;個人收藏|/collection/' | split: ';' %}
+      {% for item in primary %}
+        {% assign parts = item | split: '|' %}
+        <a href="{{ parts[1] | relative_url }}"{% if page.url == parts[1] %} aria-current="page"{% endif %}>{{ parts[0] }}</a>
+      {% endfor %}
+      <details class="archive-nav-more">
+        <summary>更多</summary>
+        <div class="archive-nav-secondary">
+          {% assign secondary = '閱讀統計|/stats/;文章分類|/categories/;關於本站|/about/' | split: ';' %}
+          {% for item in secondary %}
+            {% assign parts = item | split: '|' %}
+            <a href="{{ parts[1] | relative_url }}"{% if page.url == parts[1] %} aria-current="page"{% endif %}>{{ parts[0] }}</a>
+          {% endfor %}
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>

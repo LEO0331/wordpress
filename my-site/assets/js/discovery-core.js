@@ -88,6 +88,30 @@
     });
   }
 
-  return { normalize: normalize, tokens: tokens, prepare: prepare, search: search,
+  function readBookFilters(search, categories, years) {
+    var params = new URLSearchParams(search);
+    var category = params.get('category') || '';
+    var year = params.get('year') || '';
+    var sort = params.get('sort') || 'newest';
+    return {
+      query: (params.get('q') || '').slice(0, 200),
+      category: categories.includes(category) ? category : '',
+      year: years.includes(year) ? year : '',
+      sort: ['newest', 'oldest', 'title'].includes(sort) ? sort : 'newest'
+    };
+  }
+
+  function writeBookFilters(search, state) {
+    var params = new URLSearchParams(search);
+    [['q', state.query], ['category', state.category], ['year', state.year],
+      ['sort', state.sort === 'newest' ? '' : state.sort]].forEach(function (pair) {
+      if (pair[1]) params.set(pair[0], pair[1]);
+      else params.delete(pair[0]);
+    });
+    return params.toString();
+  }
+
+  return { readBookFilters: readBookFilters, writeBookFilters: writeBookFilters,
+    normalize: normalize, tokens: tokens, prepare: prepare, search: search,
     snippet: snippet, filterBooks: filterBooks };
 });

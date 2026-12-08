@@ -47,3 +47,13 @@ test('complete title phrase outranks split field matches', () => {
   assert.deepEqual(core.search(core.prepare(entries), '投資 ETF').map(x => x.url),
     ['/phrase', '/split', '/topic']);
 });
+
+test('book filters round trip through shareable URLs and reject unavailable values', () => {
+  const state = {query:'投資 ETF',category:'商業理財',year:'2026',sort:'title'};
+  const encoded = core.writeBookFilters('?source=home', state);
+  assert.deepEqual(core.readBookFilters(encoded,['商業理財'],['2026']),state);
+  assert.equal(new URLSearchParams(encoded).get('source'),'home');
+  assert.deepEqual(core.readBookFilters('?category=bad&year=1900&sort=bad',['商業理財'],['2026']),{query:'',category:'',year:'',sort:'newest'});
+  assert.equal(core.writeBookFilters(encoded,{query:'',category:'',year:'',sort:'newest'}),'source=home');
+  assert.equal(core.readBookFilters('?q='+'x'.repeat(300),[],[]).query.length,200);
+});

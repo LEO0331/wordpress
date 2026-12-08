@@ -50,7 +50,8 @@
     return el;
   }
 
-  function renderMore() {
+  function renderMore(moveFocus) {
+    var firstLink;
     var fragment = document.createDocumentFragment();
     var end = Math.min(rendered + batch, matches.length);
     for (; rendered < end; rendered += 1) {
@@ -62,11 +63,13 @@
       var heading = document.createElement('h2');
       var a = addText(heading, 'a', entry.title);
       a.href = href;
+      if (!firstLink) firstLink = a;
       li.appendChild(heading);
       addText(li, 'p', core.snippet(entry.body, activeQuery, 160));
       fragment.appendChild(li);
     }
     results.appendChild(fragment);
+    if (moveFocus && firstLink) firstLink.focus();
     more.hidden = rendered >= matches.length;
     if (matches.length) status.textContent = '找到 ' + matches.length + ' 篇文章，已顯示 ' + rendered + ' 篇。';
   }
@@ -107,7 +110,7 @@
     try { window.history.replaceState(null, '', url); } catch (_) {}
     run(query);
   });
-  more.addEventListener('click', renderMore);
+  more.addEventListener('click', function () { renderMore(true); });
   form.hidden = false;
   input.value = (new URLSearchParams(window.location.search).get('q') || '').slice(0, 200);
   run(input.value);

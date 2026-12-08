@@ -130,6 +130,26 @@ scope and the previous named archive cache at the production path. Cache writes
 are best-effort and pruned after each insertion. This is limited offline access,
 not a complete offline mirror of the archive.
 
+## Navigation and reading experience
+
+All normal pages share a single primary navigation with common destinations
+and a native expandable More menu. The homepage keeps only local section
+shortcuts and a GET search form. A keyboard-visible skip link targets the
+single main landmark. Article layouts limit the reading width to 820px,
+include a back-to-top link and progressively enhance articles containing at
+least three nonempty H2/H3 headings with a table of contents. Homepage
+load-more controls reveal content progressively, focus the first new link,
+and leave the full curated lists available without JavaScript. Search
+pagination similarly focuses newly revealed results. Bookmark buttons use
+a stable accessible label and aria-pressed state.
+
+Book library query, category, publication year and sort are stored in URL
+parameters (`q`, `category`, `year`, `sort`). Links are shareable and browser
+back/reload restores filters. Invalid filter values revert to defaults.
+Build validation checks the shared main landmark, skip link and navigation
+destinations on generated content pages. Full keyboard, zoom, screen-reader
+and automated browser accessibility checks remain part of the next QA phase.
+
 ## Local development
 
 Prerequisites:

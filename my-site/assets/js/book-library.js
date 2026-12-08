@@ -23,8 +23,26 @@
       select.appendChild(option);
     });
   }
-  options(category, Array.from(new Set(books.flatMap(book => book.categories))).sort(collator.compare));
-  options(year, Array.from(new Set(books.map(book => book.date.slice(0, 4)))).sort().reverse());
+  var categories = Array.from(new Set(books.flatMap(book => book.categories))).sort(collator.compare);
+  var years = Array.from(new Set(books.map(book => book.date.slice(0, 4)))).sort().reverse();
+  options(category, categories);
+  options(year, years);
+
+  function restore() {
+    var state = core.readBookFilters(window.location.search, categories, years);
+    query.value = state.query;
+    category.value = state.category;
+    year.value = state.year;
+    sort.value = state.sort;
+  }
+
+  function persist() {
+    var url = new URL(window.location.href);
+    url.search = core.writeBookFilters(url.search, {query:query.value, category:category.value, year:year.value, sort:sort.value});
+    if (url.href !== window.location.href) {
+      try { window.history.replaceState(window.history.state, '', url); } catch (_) {}
+    }
+  }
 
   function update() {
     var shown = core.filterBooks(books, { query: query.value, category: category.value,
@@ -37,12 +55,16 @@
     });
     status.textContent = '顯示 ' + shown.length + ' / ' + books.length + ' 篇書評';
     empty.hidden = shown.length !== 0;
+    persist();
   }
 
   form.addEventListener('submit', function (event) { event.preventDefault(); update(); });
-  form.addEventListener('input', update);
+  form.addEventListener('input', function (event) { if (event.target === query && !event.isComposing) update(); });
+  query.addEventListener('compositionend', update);
   form.addEventListener('change', update);
   form.addEventListener('reset', function () { setTimeout(update, 0); });
+  window.addEventListener('popstate', function () { restore(); update(); });
+  restore();
   form.hidden = false;
   update();
 })();

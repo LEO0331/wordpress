@@ -12,21 +12,14 @@
 .archive-header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; padding-top: 0.4rem; padding-bottom: 0.4rem; }
 .archive-header .site-title { float: none; line-height: 1.4; font-size: 1.35rem; min-height: 44px; display: inline-flex; align-items: center; color: var(--ink); margin: 0; overflow-wrap: anywhere; }
 .archive-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
-.archive-navigation a, .archive-nav-more summary {
+.archive-navigation a {
   display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box;
   padding: 0.35rem 0.55rem; border-radius: 6px; color: var(--ink);
-  font-size: 0.88rem; text-decoration: none;
+  font-size: 0.88rem; text-decoration: none; white-space: nowrap;
 }
 .archive-navigation a:hover, .archive-navigation a[aria-current="page"] { background: var(--accent-soft); text-decoration: underline; text-underline-offset: 0.18em; }
-.archive-nav-more { position: relative; }
-.archive-nav-more summary { display: list-item; cursor: pointer; padding-top: 0.65rem; }
-.archive-nav-more summary:focus-visible, .article-toc summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.archive-nav-secondary {
-  position: absolute; z-index: 20; right: 0; min-width: 9rem; padding: 0.3rem;
-  border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
-  box-shadow: 0 4px 14px rgba(0,0,0,0.1);
-}
-.archive-nav-secondary a { display: flex; }
+.archive-nav-group { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: inherit; }
+.article-toc summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .home-search { max-width: 35rem; margin: 0.75rem 0; }
 .home-search label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.3rem; }
 .home-search-row { display: flex; gap: 0.4rem; }
@@ -58,8 +51,6 @@ article.post.h-entry, .page-content .related-reading { max-width: 820px; margin-
 @media (max-width: 640px) {
   .archive-header-inner { display: block; }
   .archive-navigation { gap: 0.15rem; }
-  .archive-navigation a, .archive-nav-more summary { font-size: 0.85rem; padding-left: 0.45rem; padding-right: 0.45rem; }
-  .archive-nav-more[open] { width: 100%; }
-  .archive-nav-secondary { position: static; display: flex; flex-wrap: wrap; box-shadow: none; min-width: 0; }
+  .archive-navigation a { font-size: 0.85rem; padding-left: 0.45rem; padding-right: 0.45rem; }
   .post.h-entry .post-content { font-size: 1rem; }
 }

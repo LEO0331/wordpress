@@ -132,8 +132,9 @@ not a complete offline mirror of the archive.
 
 ## Navigation and reading experience
 
-All normal pages share a single primary navigation with common destinations
-and a native expandable More menu. The homepage keeps only local section
+All normal pages share a single primary navigation with nine directly visible
+destinations. The desktop links share one row; narrow screens wrap naturally,
+keeping reading statistics, categories and about together. The homepage keeps only local section
 shortcuts and a GET search form. A keyboard-visible skip link targets the
 single main landmark. Article layouts limit the reading width to 820px,
 include a back-to-top link and progressively enhance articles containing at

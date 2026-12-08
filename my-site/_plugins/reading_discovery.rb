@@ -38,7 +38,8 @@ module ReadingDiscovery
       "title" => post.data["title"].to_s,
       "url" => post.url,
       "date" => post.date,
-      "categories" => topics(post, "categories")
+      "categories" => topics(post, "categories"),
+      "tags" => topics(post, "tags")
     }
   end
 

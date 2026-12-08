@@ -30,7 +30,7 @@ jobs:
           ruby-version: "3.4"
       - name: Install importer dependencies
         run: |
-          python -m pip install --only-binary=:all: -r my-site/scripts/requirements.txt
+          python -m pip install --only-binary=:all: -r my-site/scripts/requirements.txt -r my-site/scripts/requirements-images.txt
       - name: Test importer
         run: python -m unittest discover -s my-site/scripts/tests -v
       - name: Fetch published articles and images
@@ -41,6 +41,7 @@ jobs:
           bundle install --jobs 4 --retry 3
           bundle exec ruby scripts/generate_category_pages.rb
           bundle exec jekyll build
+          python scripts/optimize_book_covers.py _site --base-path /wordpress
           python scripts/check_site_links.py _site --base-path /wordpress --site-url https://leo0331.github.io
       - name: Prepare validated archive changes
         run: |

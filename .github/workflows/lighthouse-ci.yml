@@ -32,18 +32,46 @@ jobs:
         working-directory: my-site
         run: bundle exec ruby scripts/tests/test_reading_discovery.rb
 
+      - name: Test site search index extraction
+        working-directory: my-site
+        run: bundle exec ruby scripts/tests/test_site_search.rb
+
+      - name: Setup Python for cover optimization
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Install cover optimization dependency
+        run: python -m pip install --only-binary=:all: -r my-site/scripts/requirements-images.txt
+
+      - name: Test cover optimization
+        working-directory: my-site
+        run: python -m unittest discover -s scripts/tests -p test_optimize_book_covers.py -v
+
       - name: Build Jekyll (Lighthouse target)
         working-directory: my-site
         run: bundle exec jekyll build --baseurl ""
+
+      - name: Optimize generated book covers
+        working-directory: my-site
+        run: python scripts/optimize_book_covers.py _site
 
       - name: Check rendered bookshelf and related reading
         working-directory: my-site
         run: python3 scripts/check_reading_discovery.py _site
 
+      - name: Check rendered search index and library
+        working-directory: my-site
+        run: python3 scripts/check_site_search.py _site
+
       - name: Setup Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "20"
+
+      - name: Test search and library filtering
+        working-directory: my-site
+        run: node --test scripts/tests/discovery-core.test.js
 
       - name: Run Lighthouse CI
         run: npx @lhci/cli@0.13.x autorun --config=.lighthouserc.json
@@ -70,3 +98,4 @@ jobs:
         with:
           name: lighthouseci-reports
           path: .lighthouseci
+          include-hidden-files: true

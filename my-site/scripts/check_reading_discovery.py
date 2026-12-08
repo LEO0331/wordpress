@@ -64,7 +64,8 @@ def main(root):
     require(len(set(shelf_links)) == len(shelf_links), "Duplicate shelf links")
     require(set(shelf_links) <= archive_links, "Shelf includes non-book links")
     require(home["images"], "No local book covers were rendered")
-    for image in home["images"]:
+    require(archive["images"], "No local library covers were rendered")
+    for image in home["images"] + archive["images"]:
         require(image.startswith("/assets/images/"), f"Non-local book cover: {image}")
         target(root, image)
 

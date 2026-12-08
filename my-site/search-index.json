@@ -1,0 +1,6 @@
+---
+layout: null
+sitemap: false
+permalink: /search-index.json
+---
+{{ site.data.site_search | jsonify }}

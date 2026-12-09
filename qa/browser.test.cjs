@@ -59,15 +59,22 @@ async function go(page,relative=''){
 async function visible(locator){await locator.waitFor({state:'visible'});}
 function articleHref(entry){return new URL(url(entry.url)).pathname;}
 
-test('homepage skip link, native More menu, carousel and rediscovery',async()=>{
+test('homepage skip link, direct navigation, carousel and rediscovery',async()=>{
   await withPage('homepage',async(page)=>{
     await go(page);
     await page.keyboard.press('Tab');
     assert.equal(await page.locator(':focus').getAttribute('class'),'skip-link');
     await page.keyboard.press('Enter');
     assert.equal(await page.locator(':focus').getAttribute('id'),'main-content');
-    await page.locator('.archive-nav-more summary').click();
-    await visible(page.locator('.archive-nav-secondary a[href="/wordpress/stats/"]'));
+    const navigation = page.locator('.archive-navigation');
+    const links = navigation.locator('a');
+    assert.equal(await links.count(), 9);
+    for (const destination of ['stats/', 'categories/', 'about/']) {
+      await visible(navigation.locator('a[href="/wordpress/' + destination + '"]'));
+    }
+    assert.equal(await navigation.locator('details, summary').count(), 0);
+    const rows = await links.evaluateAll(items => items.map(item => Math.round(item.getBoundingClientRect().top)));
+    assert.equal(new Set(rows).size, 1, 'desktop primary navigation should share one row');
     const track=page.locator('#book-carousel-track');
     const next=page.locator('[data-carousel-next]');
     await visible(next);
@@ -196,6 +203,11 @@ test('320px reflow and static content without JavaScript',async()=>{
       await page.evaluate(()=>document.fonts.ready);
       const width=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
       assert.ok(width.scroll<=width.client+1,relative+' horizontal overflow '+JSON.stringify(width));
+      const group = page.locator('.archive-nav-group a');
+      assert.equal(await group.count(), 3);
+      for (const link of await group.all()) await visible(link);
+      const rows = await group.evaluateAll(items => items.map(item => Math.round(item.getBoundingClientRect().top)));
+      assert.equal(new Set(rows).size, 1, 'the three additional links stay together on mobile');
     }
   },{viewport:{width:320,height:760}});
   await withPage('no-js',async(page)=>{

@@ -7,16 +7,13 @@
         {% assign parts = item | split: '|' %}
         <a href="{{ parts[1] | relative_url }}"{% if page.url == parts[1] %} aria-current="page"{% endif %}>{{ parts[0] }}</a>
       {% endfor %}
-      <details class="archive-nav-more">
-        <summary>更多</summary>
-        <div class="archive-nav-secondary">
-          {% assign secondary = '閱讀統計|/stats/;文章分類|/categories/;關於本站|/about/' | split: ';' %}
-          {% for item in secondary %}
-            {% assign parts = item | split: '|' %}
-            <a href="{{ parts[1] | relative_url }}"{% if page.url == parts[1] %} aria-current="page"{% endif %}>{{ parts[0] }}</a>
-          {% endfor %}
-        </div>
-      </details>
+      <div class="archive-nav-group">
+        {% assign secondary = '閱讀統計|/stats/;文章分類|/categories/;關於本站|/about/' | split: ';' %}
+        {% for item in secondary %}
+          {% assign parts = item | split: '|' %}
+          <a href="{{ parts[1] | relative_url }}"{% if page.url == parts[1] %} aria-current="page"{% endif %}>{{ parts[0] }}</a>
+        {% endfor %}
+      </div>
     </nav>
   </div>
 </header>

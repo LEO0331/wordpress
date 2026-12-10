@@ -27,7 +27,7 @@ jobs:
       - name: Validate all workflow definitions
         run: '"$RUNNER_TEMP/actionlint-bin/actionlint" -color'
       - name: Setup Node for source guardrails
-        uses: actions/setup-node@49933ea5288caeca8642d1e84bd3f7d6820020 # v4
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: "22"
       - name: Setup Python for source guardrails

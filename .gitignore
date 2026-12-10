@@ -36,3 +36,9 @@ __pycache__/
 
 # Local browser QA artifacts
 /qa-results/
+
+# Development-only tooling and caches
+/node_modules/
+/.qa-tools/
+/.ruff_cache/
+/.venv/

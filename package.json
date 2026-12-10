@@ -1,0 +1,19 @@
+{
+  "name": "leo-wordpress-development",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "lint:js": "eslint my-site/assets/js my-site/sw.js my-site/scripts/tests/*.test.js qa/*.cjs",
+    "typecheck": "tsc -p tsconfig.guardrails.json",
+    "test:js": "node --test my-site/scripts/tests/*.test.js",
+    "test:guardrails": "node --test qa/guardrails.test.cjs"
+  },
+  "devDependencies": {
+    "eslint": "9.39.5",
+    "globals": "17.14.0",
+    "typescript": "6.0.3"
+  }
+}

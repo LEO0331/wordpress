@@ -1,13 +1,19 @@
 /* Local reading collection and random discovery; no external dependencies. */
-(function (root, factory) {
+(/** @template T @param {typeof globalThis} root @param {() => T} factory */ function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.CollectionCore = api;
-})(typeof globalThis === 'undefined' ? this : globalThis, function () {
+})(globalThis, function () {
   'use strict';
+  /** @typedef {{url: string, title: string, date: string, savedAt: number}} Bookmark */
+  /** @typedef {{url?: unknown, title?: unknown, date?: unknown, savedAt?: unknown}} BookmarkInput */
+  /** @typedef {{url: string, title: string, date: string, book: boolean}} CatalogEntry */
+  /** @typedef {Pick<Storage, 'getItem' | 'setItem'>} BookmarkStorage */
+  /** @typedef {{format: 'leo-reading-collection', version: 1, items: Bookmark[]}} CollectionBackup */
   var LIMIT = 500;
   var ORIGIN = 'https://archive.invalid';
 
+  /** @param {unknown} value @returns {string | null} */
   function canonicalPath(value) {
     if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') ||
         /[\\?#\u0000-\u001f\u007f]/.test(value) || /%(?:2f|5c|00)/i.test(value)) return null;
@@ -20,19 +26,24 @@
     } catch (_) { return null; }
   }
 
-  function clean(entry) {
-    if (!entry || typeof entry !== 'object') return null;
+  /** @param {unknown} value @returns {Bookmark | null} */
+  function clean(value) {
+    if (!value || typeof value !== 'object') return null;
+    var entry = /** @type {BookmarkInput} */ (value);
     var url = canonicalPath(entry.url);
     if (!url || typeof entry.title !== 'string' || !entry.title.trim()) return null;
     return { url: url, title: entry.title.slice(0, 1000),
-      date: /^\d{4}-\d{2}-\d{2}$/.test(entry.date || '') ? entry.date : '',
-      savedAt: Number.isFinite(entry.savedAt) ? entry.savedAt : 0 };
+      date: typeof entry.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(entry.date) ? entry.date : '',
+      savedAt: typeof entry.savedAt === 'number' && Number.isFinite(entry.savedAt) ? entry.savedAt : 0 };
   }
 
+  /** @param {string | null} raw @returns {Bookmark[]} */
   function parse(raw) {
     if (raw === null) return [];
+    /** @type {unknown} */
     var values = JSON.parse(raw);
     if (!Array.isArray(values)) throw new Error('Invalid collection');
+    /** @type {Map<string, Bookmark>} */
     var unique = new Map();
     values.forEach(function (value) {
       var item = clean(value);
@@ -41,14 +52,17 @@
     return Array.from(unique.values());
   }
 
+  /** @param {string} base */
   function key(base) {
     return 'leo-reading-collection:v1:' + (base || '/');
   }
 
+  /** @param {BookmarkStorage} storage @param {string} base */
   function load(storage, base) {
     return parse(storage.getItem(key(base)));
   }
 
+  /** @param {BookmarkStorage} storage @param {string} base @param {BookmarkInput} entry @param {number} now */
   function toggle(storage, base, entry, now) {
     var item = clean(Object.assign({}, entry, { savedAt: now }));
     if (!item) throw new Error('Invalid article');
@@ -67,27 +81,35 @@
   var BACKUP_FORMAT = 'leo-reading-collection';
   var MAX_BACKUP_BYTES = 4 * 1024 * 1024;
 
+  /** @param {BookmarkStorage} storage @param {string} base */
   function exportBackup(storage, base) {
-    return JSON.stringify({ format: BACKUP_FORMAT, version: 1,
-      items: load(storage, base) }, null, 2);
+    /** @type {CollectionBackup} */
+    var backup = { format: BACKUP_FORMAT, version: 1, items: load(storage, base) };
+    return JSON.stringify(backup, null, 2);
   }
 
+  /** @param {BookmarkStorage} storage @param {string} base @param {unknown} raw */
   function importBackup(storage, base, raw) {
     // Validate the entire backup before writing anything. Existing bookmarks
     // and their metadata take precedence; imported entries only add new URLs.
     if (typeof raw !== 'string' || new TextEncoder().encode(raw).length > MAX_BACKUP_BYTES) {
       throw new Error('Invalid backup');
     }
-    var backup;
-    try { backup = JSON.parse(raw); } catch (_) { throw new Error('Invalid backup'); }
-    if (!backup || backup.format !== BACKUP_FORMAT || backup.version !== 1 ||
+    /** @type {unknown} */
+    var decoded;
+    try { decoded = JSON.parse(raw); } catch (_) { throw new Error('Invalid backup'); }
+    if (!decoded || typeof decoded !== 'object') throw new Error('Invalid backup');
+    var backup = /** @type {{format?: unknown, version?: unknown, items?: unknown}} */ (decoded);
+    if (backup.format !== BACKUP_FORMAT || backup.version !== 1 ||
         !Array.isArray(backup.items) || backup.items.length > LIMIT) throw new Error('Invalid backup');
-    var incoming = backup.items.map(function (entry) {
-      var item = clean(entry);
-      if (!item || entry.title.length > 1000 || entry.url.length > 2000 ||
+    var incoming = backup.items.map(function (value) {
+      var item = clean(value);
+      var entry = /** @type {BookmarkInput} */ (value);
+      if (!item || typeof entry.title !== 'string' || typeof entry.url !== 'string' ||
+          entry.title.length > 1000 || entry.url.length > 2000 ||
           /%(?:25|0[0-9a-f]|1[0-9a-f]|7f)/i.test(entry.url) ||
           typeof entry.date !== 'string' || (entry.date !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(entry.date)) ||
-          !Number.isFinite(entry.savedAt) || entry.savedAt < 0) {
+          typeof entry.savedAt !== 'number' || !Number.isFinite(entry.savedAt) || entry.savedAt < 0) {
         throw new Error('Invalid backup');
       }
       return item;
@@ -107,7 +129,9 @@
     return { items: items, added: added, skipped: incoming.length - added };
   }
 
+  /** @param {CatalogEntry[]} entries @param {'all' | 'books'} scope @param {string[]} previous @param {number} count @param {() => number} random */
   function choose(entries, scope, previous, count, random) {
+    /** @type {Map<string, CatalogEntry>} */
     var unique = new Map();
     entries.forEach(function (entry) {
       var path = canonicalPath(entry.url);

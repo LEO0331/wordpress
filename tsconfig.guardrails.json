@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "types": [],
+    "skipLibCheck": true
+  },
+  "files": [
+    "qa/types/legacy-globals.d.ts",
+    "my-site/assets/js/collection-core.js",
+    "my-site/assets/js/discovery-core.js"
+  ]
+}

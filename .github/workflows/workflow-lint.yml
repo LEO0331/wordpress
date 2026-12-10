@@ -12,7 +12,7 @@ permissions:
 jobs:
   workflow-lint:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -26,3 +26,23 @@ jobs:
 
       - name: Validate all workflow definitions
         run: '"$RUNNER_TEMP/actionlint-bin/actionlint" -color'
+      - name: Setup Node for source guardrails
+        uses: actions/setup-node@49933ea5288caeca8642d1e84bd3f7d6820020 # v4
+        with:
+          node-version: "22"
+      - name: Setup Python for source guardrails
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - name: Setup Ruby for syntax checks
+        uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1
+        with:
+          ruby-version: "3.4"
+      - name: Install locked development tools
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          python -m pip install --only-binary=:all: -r requirements-dev.txt
+      - name: Validate source code and architecture guardrails
+        run: make lint-source
+      - name: Test guardrail rules
+        run: npm run test:guardrails

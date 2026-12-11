@@ -67,4 +67,12 @@ export default [
     languageOptions: { ecmaVersion: 2022, sourceType: 'commonjs', globals: globals.node },
     rules: correctness,
   },
+  {
+    // Playwright serializes evaluate/waitForFunction callbacks into the browser.
+    // Keep the extra globals scoped to this hybrid Node/browser test file.
+    files: ['qa/browser.test.cjs'],
+    languageOptions: {
+      globals: { document: 'readonly', window: 'readonly', location: 'readonly', caches: 'readonly', navigator: 'readonly' },
+    },
+  },
 ];

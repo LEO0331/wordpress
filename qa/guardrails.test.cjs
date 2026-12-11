@@ -34,3 +34,10 @@ test('untrusted HTML sinks and direct bookmark storage writes are rejected', asy
   assert.deepEqual(await ruleIds('localStorage.setItem("reading-sounds-volume", "20");',
     'my-site/assets/js/reading-sounds.js'), []);
 });
+
+test('Playwright page globals are recognized only in the hybrid browser test', async () => {
+  const source = 'page.evaluate(() => [document.title, window.location.href, location.href, caches.keys(), navigator.serviceWorker]);';
+  assert.deepEqual(await ruleIds('const page = {}; ' + source, 'qa/browser.test.cjs'), []);
+  assert.ok((await ruleIds('document.title;', 'qa/guardrails.test.cjs')).includes('no-undef'));
+  assert.ok((await ruleIds('misspelledBrowserGlobal;', 'qa/browser.test.cjs')).includes('no-undef'));
+});

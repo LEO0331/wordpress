@@ -10,31 +10,71 @@
   /** @typedef {{url: string, title: string, date: string, book: boolean}} CatalogEntry */
   /** @typedef {Pick<Storage, 'getItem' | 'setItem'>} BookmarkStorage */
   /** @typedef {{format: 'leo-reading-collection', version: 1, items: Bookmark[]}} CollectionBackup */
-  var LIMIT = 500;
-  var ORIGIN = 'https://archive.invalid';
+  const LIMIT = 500;
+  const MAX_PATH_LENGTH = 2000;
+  const MAX_TITLE_LENGTH = 1000;
+  const ORIGIN = 'https://archive.invalid';
+
+  /**
+   * Inspect one decoded segment and any nested ASCII escapes. A literal
+   * percent in a legacy filename is valid; encoded separators, controls
+   * and dot segments are not, including at further decoding layers.
+   * @param {string} segment
+   */
+  function safeSegment(segment) {
+    var decoded = decodeURIComponent(segment);
+    for (var depth = 0; depth < 8; depth += 1) {
+      if (decoded === '.' || decoded === '..' || /[\/\\\u0000-\u001f\u007f]/.test(decoded)) return false;
+      var next = decoded.replace(/%([0-7][0-9a-f])/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+      if (next === decoded) return true;
+      decoded = next;
+    }
+    // Fail closed on excessive nested escapes.
+    return false;
+  }
 
   /** @param {unknown} value @returns {string | null} */
   function canonicalPath(value) {
-    if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') ||
-        /[\\?#\u0000-\u001f\u007f]/.test(value) || /%(?:2f|5c|00)/i.test(value)) return null;
+    if (typeof value !== 'string' || value.length > MAX_PATH_LENGTH ||
+        !value.startsWith('/') || value.startsWith('//') ||
+        /[\\?#\u0000-\u001f\u007f]/.test(value)) return null;
     try {
-      var decoded = decodeURIComponent(value);
-      if (decoded.split('/').some(part => part === '.' || part === '..')) return null;
+      if (!value.split('/').every(safeSegment)) return null;
       var target = new URL(value, ORIGIN);
-      if (target.origin !== ORIGIN || target.pathname === '/') return null;
+      if (target.origin !== ORIGIN || target.pathname === '/' || target.pathname.length > MAX_PATH_LENGTH) return null;
       return target.pathname.replace(/%[0-9a-f]{2}/gi, x => x.toUpperCase());
     } catch (_) { return null; }
   }
 
-  /** @param {unknown} value @returns {Bookmark | null} */
-  function clean(value) {
+  /** @param {unknown} value @returns {value is string} */
+  function validDate(value) {
+    if (typeof value !== 'string') return false;
+    if (value === '') return true;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    var date = new Date(value + 'T00:00:00Z');
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+  }
+
+  /**
+   * One record contract for storage, toggles and backup imports.
+   * Legacy storage may normalize missing/invalid metadata; explicit imports
+   * reject invalid metadata before any write. Safe URL encodings may normalize.
+   * @param {unknown} value
+   * @param {boolean} [strict]
+   * @returns {Bookmark | null}
+   */
+  function clean(value, strict = false) {
     if (!value || typeof value !== 'object') return null;
     var entry = /** @type {BookmarkInput} */ (value);
     var url = canonicalPath(entry.url);
     if (!url || typeof entry.title !== 'string' || !entry.title.trim()) return null;
-    return { url: url, title: entry.title.slice(0, 1000),
-      date: typeof entry.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(entry.date) ? entry.date : '',
-      savedAt: typeof entry.savedAt === 'number' && Number.isFinite(entry.savedAt) ? entry.savedAt : 0 };
+    var title = entry.title.slice(0, MAX_TITLE_LENGTH);
+    if (!title.trim()) title = entry.title.trim().slice(0, MAX_TITLE_LENGTH);
+    var date = validDate(entry.date) ? entry.date : '';
+    var savedAt = typeof entry.savedAt === 'number' && Number.isFinite(entry.savedAt) && entry.savedAt >= 0
+      ? entry.savedAt : 0;
+    if (strict && (title !== entry.title || date !== entry.date || savedAt !== entry.savedAt)) return null;
+    return { url: url, title: title, date: date, savedAt: savedAt };
   }
 
   /** @param {string | null} raw @returns {Bookmark[]} */
@@ -103,15 +143,8 @@
     if (backup.format !== BACKUP_FORMAT || backup.version !== 1 ||
         !Array.isArray(backup.items) || backup.items.length > LIMIT) throw new Error('Invalid backup');
     var incoming = backup.items.map(function (value) {
-      var item = clean(value);
-      var entry = /** @type {BookmarkInput} */ (value);
-      if (!item || typeof entry.title !== 'string' || typeof entry.url !== 'string' ||
-          entry.title.length > 1000 || entry.url.length > 2000 ||
-          /%(?:25|0[0-9a-f]|1[0-9a-f]|7f)/i.test(entry.url) ||
-          typeof entry.date !== 'string' || (entry.date !== '' && !/^\d{4}-\d{2}-\d{2}$/.test(entry.date)) ||
-          typeof entry.savedAt !== 'number' || !Number.isFinite(entry.savedAt) || entry.savedAt < 0) {
-        throw new Error('Invalid backup');
-      }
+      var item = clean(value, true);
+      if (!item) throw new Error('Invalid backup');
       return item;
     });
     var items = load(storage, base);
@@ -136,7 +169,7 @@
     entries.forEach(function (entry) {
       var path = canonicalPath(entry.url);
       if (path && typeof entry.title === 'string' && entry.title.trim() &&
-          /^\d{4}-\d{2}-\d{2}$/.test(entry.date || '') &&
+          validDate(entry.date) && entry.date !== '' &&
           (scope !== 'books' || entry.book === true)) unique.set(path, Object.assign({}, entry, {url:path}));
     });
     var all = Array.from(unique.values()).sort((a,b) => b.date.localeCompare(a.date));

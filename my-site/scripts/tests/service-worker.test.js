@@ -88,3 +88,34 @@ test('root deployment remains isolated and cache failures do not block network',
   assert.equal(await (await h.request('/post',{mode:'navigate'})).text(),'ok');
   assert.equal(await h.request('https://other.test/post',{mode:'navigate'}),undefined);
 });
+
+test('concurrent successful cache writes honor every configured entry budget and preserve other scopes', async()=>{
+  const h=harness();
+  const outside=await h.caches.open('unrelated-cache');
+  await outside.put('https://example.test/other',new Response('keep'));
+  await h.lifecycle('install');
+  h.setNetwork(async req=>{
+    const path=new URL(typeof req==='string'?req:req.url).pathname;
+    const type=path.endsWith('.webp')?'image/webp':path.endsWith('.js')?'application/javascript':path.endsWith('.json')?'application/json':'text/html';
+    return new Response('ok',{headers:{'content-type':type}});
+  });
+  for(let batch=0;batch<5;batch++){
+    const jobs=[];
+    for(let i=0;i<25;i++){
+      const n=batch*25+i;
+      jobs.push(h.request('/wordpress/p'+n,{mode:'navigate'}));
+      jobs.push(h.request('/wordpress/assets/js/p'+n+'.js'));
+      jobs.push(h.request('/wordpress/assets/images/display/'+n.toString(16).padStart(32,'0')+'.webp'));
+    }
+    jobs.push(h.request('/wordpress/search-index.json'),h.request('/wordpress/reading-catalog.json'));
+    await Promise.all(jobs);
+    for(const [kind,max] of Object.entries({pages:24,assets:32,indexes:2,images:96})){
+      assert.ok(h.data.get(h.prefix+kind).size<=max,kind+' exceeded budget');
+    }
+  }
+  for(const [kind,max] of Object.entries({pages:24,assets:32,indexes:2,images:96})){
+    assert.equal(h.data.get(h.prefix+kind).size,max);
+  }
+  assert.equal(h.data.get(h.prefix+'offline').size,1);
+  assert.equal(await (await outside.match('https://example.test/other')).text(),'keep');
+});

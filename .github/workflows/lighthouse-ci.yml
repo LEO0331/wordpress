@@ -28,17 +28,10 @@ jobs:
         working-directory: my-site
         run: bundle install --jobs 4 --retry 3
 
-      - name: Test reading discovery selection
+      - name: Test build-time Ruby modules
         working-directory: my-site
-        run: bundle exec ruby scripts/tests/test_reading_discovery.rb
-
-      - name: Test site search index extraction
-        working-directory: my-site
-        run: bundle exec ruby scripts/tests/test_site_search.rb
-
-      - name: Test reading statistics aggregation
-        working-directory: my-site
-        run: bundle exec ruby scripts/tests/test_reading_stats.rb
+        run: |
+          for test in scripts/tests/test_*.rb; do bundle exec ruby "$test" || exit; done
 
       - name: Install image build dependencies
         run: |
@@ -53,6 +46,9 @@ jobs:
           python -m unittest discover -s scripts/tests -p test_check_site_links.py -v
           python -m unittest discover -s scripts/tests -p test_build_paths.py -v
           python -m unittest discover -s scripts/tests -p test_label_image_links.py -v
+
+      - name: Test release smoke contract
+        run: python -m unittest discover -s qa -p 'test_*.py' -v
 
       - name: Validate GitHub Pages base path
         working-directory: my-site

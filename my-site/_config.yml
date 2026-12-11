@@ -13,6 +13,7 @@ plugins:
   - jekyll-feed
 exclude:
   - import
+  - scripts
 
 home_curation:
   pinned_titles:

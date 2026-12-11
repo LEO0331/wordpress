@@ -1,0 +1,55 @@
+    <aside class="mag-sidebar">
+      <section class="sidebar-card">
+        <h3>編輯手記</h3>
+        <p>收錄書籍、電影與生活筆記，持續更新。</p>
+      </section>
+
+      <section class="sidebar-card">
+        <h3>近期文章</h3>
+        <ul class="compact-list">
+          {% for post in site.posts limit:7 %}
+            <li>
+              <a href="{{ post.url | relative_url | escape_once }}">{{ post.title | escape_once }}</a>
+              <span>{{ post.date | date: "%m-%d" }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+
+      {% include rediscover.html %}
+
+      <section class="sidebar-card">
+        <h3>主題分類</h3>
+        <ul class="topic-cloud">
+          {% for category in site.categories limit:12 %}
+            {% assign category_page = site.pages | where: "category_name", category[0] | first %}
+            <li>
+              {% if category_page %}
+                <a class="topic-link" href="{{ category_page.url | relative_url | escape_once }}">
+                  <span class="topic-name">{{ category[0] | escape_once }}</span>
+                  <span class="topic-count">{{ category[1].size }}</span>
+                </a>
+              {% else %}
+                <span class="topic-name">{{ category[0] | escape_once }}</span>
+                <span class="topic-count">{{ category[1].size }}</span>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+        <p class="topic-all"><a href="{{ '/categories/' | relative_url }}">瀏覽全部分類</a></p>
+      </section>
+
+      <section class="sidebar-card">
+        <h3>年度文章</h3>
+        <ul class="compact-list years">
+          {% assign posts_by_year = site.posts | group_by_exp: "post", "post.date | date: '%Y'" %}
+          {% for year in posts_by_year limit:10 %}
+            <li>
+              <span>{{ year.name }}</span>
+              <span>{{ year.items | size }} 篇</span>
+            </li>
+          {% endfor %}
+        </ul>
+        <p class="topic-all"><a href="{{ '/stats/' | relative_url }}">查看完整閱讀統計</a></p>
+      </section>
+    </aside>

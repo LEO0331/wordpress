@@ -1,0 +1,31 @@
+      <section id="latest" class="latest-grid">
+        <div class="section-head">
+          <h3>精選文章</h3>
+          <a href="{{ '/archive/' | relative_url }}" class="section-link">查看全部</a>
+        </div>
+        {% assign latest_initial = site.data.home_curation.latest_initial %}
+        <div id="home-latest-list" class="post-cards js-paginated-list" data-batch="{{ latest_initial }}">
+          {% for post in site.data.home_curation.latest %}
+            {% assign card_image = site.data.reading_discovery.images[post.url] %}
+            <article class="post-card paged-item{% if forloop.index0 >= latest_initial %} is-collapsed{% endif %}">
+              {% if card_image %}
+                <a class="card-media" href="{{ post.url | relative_url | escape_once }}" aria-label="{{ post.title | escape_once }}">
+                  <img data-home-image="card" src="{{ card_image | relative_url | escape_once }}" alt="{{ post.title | escape_once }}" loading="lazy" decoding="async" width="400" height="260" />
+                </a>
+              {% endif %}
+              <div class="card-body">
+                <p class="meta">{{ post.date | date: "%Y-%m-%d" }}</p>
+                <h4><a href="{{ post.url | relative_url | escape_once }}">{{ post.title | escape_once }}</a></h4>
+                <p>{{ post.excerpt | strip_html | normalize_whitespace | truncate: 120 | escape_once }}</p>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+        {% if site.data.home_curation.latest.size > latest_initial %}
+          <div class="section-actions">
+            <button type="button" class="load-more-btn js-load-more" data-target="#latest .js-paginated-list" aria-controls="home-latest-list" hidden>
+              載入更多精選文章
+            </button>
+          </div>
+        {% endif %}
+      </section>

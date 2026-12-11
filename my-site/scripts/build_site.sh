@@ -18,6 +18,7 @@ python scripts/label_image_links.py _site --base-path "$base_path"
 python scripts/check_site_links.py _site --base-path "$base_path" --site-url "$site_origin"
 python scripts/check_display_images.py _site "$base_path"
 python scripts/check_reading_discovery.py _site "$base_path"
+python scripts/check_home_curation.py _site "$base_path"
 python scripts/check_site_search.py _site "$base_path"
 python scripts/check_collection.py _site "$base_path"
 python scripts/check_reading_stats.py _site

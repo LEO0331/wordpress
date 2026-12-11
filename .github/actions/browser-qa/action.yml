@@ -1,0 +1,18 @@
+name: Browser QA
+description: Run the shared Playwright and axe regression suite against an existing production build
+runs:
+  using: composite
+  steps:
+    - name: Setup Node
+      uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      with:
+        node-version: "22"
+    - name: Install isolated browser QA dependencies
+      shell: bash
+      run: |
+        npm install --prefix "$RUNNER_TEMP/browser-qa" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.65.2 axe-core@4.14.1
+        echo "NODE_PATH=$RUNNER_TEMP/browser-qa/node_modules" >> "$GITHUB_ENV"
+        "$RUNNER_TEMP/browser-qa/node_modules/.bin/playwright" install --with-deps chromium
+    - name: Browser and accessibility regression tests
+      shell: bash
+      run: node --test qa/browser.test.cjs

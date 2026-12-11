@@ -17,7 +17,7 @@ python -m pip install --only-binary=:all: -r scripts/requirements-images.txt
 bash scripts/build_site.sh /wordpress https://leo0331.github.io
 ```
 
-From the repository root, with Node 20+ and the production build present:
+From the repository root, with Node 22 (>=22.13) and the production build present:
 
 ```sh
 npm install --prefix /tmp/leo-browser-qa --no-save --package-lock=false --ignore-scripts playwright@1.65.2 axe-core@4.14.1
@@ -47,3 +47,26 @@ The collection page exports a versioned JSON file; importing merges by canonical
 - Before changes to URLs, cache namespaces, backup format or build tooling: add migration/regression tests and preserve existing archive paths. Version cache names when the cache policy changes.
 
 No recurring backend, user accounts or analytics are required.
+
+## Source guardrails and fast feedback
+
+Install the development-only tools from the repository root (Node 22 >=22.13, Python 3.12, Ruby 3.4, Bundler, make and actionlint 1.7.12):
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+python -m pip install --only-binary=:all: -r requirements-dev.txt -r my-site/scripts/requirements.txt -r my-site/scripts/requirements-images.txt
+(cd my-site && bundle install)
+make check-fast
+make build
+make build-root
+make browser-setup
+make test-browser
+```
+
+`make lint-source` runs ESLint, strict JSDoc/checkJs for both domain cores, Ruff correctness/unused-import rules, Ruby syntax/warnings and shell syntax. `make lint` additionally runs actionlint. `make test` runs the Ruby, Python, JavaScript and lint-rule regression tests. `make check` combines fast checks with a production build and browser QA (browser setup is a separate one-time prerequisite). Lighthouse remains a separate CI quality gate. The existing Workflow lint check now enforces the source guardrails for PRs and main.
+
+The npm lock contains only the new lint/type tooling and its dependency closure, copied from existing verified npm lock metadata: ESLint/globals from AssistantHub at 03f0d8459b7fbbe339230f31a4efa8978b89d3e9 and TypeScript from taipei-faith-map at de9fe52835cec9f80b9cb41c614f9cba4a0af8e7. Regenerate with npm install --package-lock-only when intentionally updating dependencies, then verify with npm ci. ESLint 9 is a transitional pinned baseline; move to a supported major with a verified lock in a separate dependency update. Ruby uses its native parser, not RuboCop. The existing exact-version Playwright, axe-core and Lighthouse installation paths are unchanged apart from Node 22; their transitive dependency locking remains a follow-up.
+
+The lint rules cover direct unsafe HTML sinks, direct localStorage method calls in UI modules (the unrelated reading-sounds preference is exempt), and DOM/network access in the two cores. They are syntactic guardrails, not a security sandbox; they cannot prove absence of aliased/computed access. Type checks cover the two cores, not every DOM adapter or untrusted JSON payload. Do not treat them as a substitute for runtime validation or PR B's round-trip/property tests.
+
+See AGENTS.md for repository ownership and review constraints.

@@ -1,35 +1,46 @@
 /* Shared, dependency-free search and filter logic. */
-(function (root, factory) {
+(/** @template T @param {typeof globalThis} root @param {() => T} factory */ function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.DiscoveryCore = api;
-})(typeof globalThis === 'undefined' ? this : globalThis, function () {
+})(globalThis, function () {
   'use strict';
 
+  /** @typedef {{title: string, date: string, categories?: string[], tags?: string[], body?: string, url?: string}} ArticleFields */
+  /** @typedef {{title: string, topics: string, body: string}} NormalizedFields */
+  /** @typedef {'newest' | 'oldest' | 'title'} SortOrder */
+  /** @typedef {{query: string, category: string, year: string, sort: SortOrder}} BookFilters */
+
+  /** @param {unknown} value */
   function normalize(value) {
     return String(value == null ? '' : value).normalize('NFKC').toLowerCase().trim();
   }
 
+  /** @param {unknown} query */
   function tokens(query) {
     return Array.from(new Set(normalize(query).split(/\s+/).filter(Boolean)));
   }
 
+  /** @param {ArticleFields} entry @returns {NormalizedFields} */
   function fields(entry) {
     return {
       title: normalize(entry.title),
-      topics: normalize([].concat(entry.categories || [], entry.tags || []).join(' ')),
+      topics: normalize((/** @type {string[]} */ ([])).concat(entry.categories || [], entry.tags || []).join(' ')),
       body: normalize(entry.body)
     };
   }
 
+  /** @param {ArticleFields} a @param {ArticleFields} b */
   function dateCompare(a, b) {
     return String(b.date).localeCompare(String(a.date));
   }
 
+  /** @template {ArticleFields} T @param {T[]} entries */
   function prepare(entries) {
     return entries.map(function (entry) { return { entry: entry, fields: fields(entry) }; });
   }
 
+  /** @template {ArticleFields} T @param {{entry: T, fields: NormalizedFields}[]} prepared @param {unknown} query @returns {T[]} */
   function search(prepared, query) {
     var words = tokens(query);
     if (!words.length) return [];
@@ -48,12 +59,13 @@
       if (f.title.includes(phrase)) score += 8;
       if (f.title === phrase) score += 10;
       return { entry: item.entry, score: score };
-    }).filter(Boolean).sort(function (a, b) {
+    }).filter(item => item !== null).sort(function (a, b) {
       return b.score - a.score || dateCompare(a.entry, b.entry) ||
         String(a.entry.url).localeCompare(String(b.entry.url));
     }).map(function (item) { return item.entry; });
   }
 
+  /** @param {unknown} body @param {unknown} query @param {number} [length] */
   function snippet(body, query, length) {
     var chars = Array.from(String(body || ''));
     var limit = length || 150;
@@ -71,6 +83,7 @@
       (start + limit < chars.length ? '…' : '');
   }
 
+  /** @template {ArticleFields} T @param {T[]} books @param {BookFilters} options @returns {T[]} */
   function filterBooks(books, options) {
     var words = tokens(options.query);
     var matches = books.filter(function (book) {
@@ -88,6 +101,7 @@
     });
   }
 
+  /** @param {string} search @param {string[]} categories @param {string[]} years @returns {BookFilters} */
   function readBookFilters(search, categories, years) {
     var params = new URLSearchParams(search);
     var category = params.get('category') || '';
@@ -97,10 +111,11 @@
       query: (params.get('q') || '').slice(0, 200),
       category: categories.includes(category) ? category : '',
       year: years.includes(year) ? year : '',
-      sort: ['newest', 'oldest', 'title'].includes(sort) ? sort : 'newest'
+      sort: sort === 'oldest' || sort === 'title' ? sort : 'newest'
     };
   }
 
+  /** @param {string} search @param {BookFilters} state */
   function writeBookFilters(search, state) {
     var params = new URLSearchParams(search);
     [['q', state.query], ['category', state.category], ['year', state.year],

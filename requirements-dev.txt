@@ -1,0 +1,2 @@
+# Development-only static analysis. Not installed by the production site build.
+ruff==0.16.10

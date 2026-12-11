@@ -17,7 +17,9 @@ function memory() {
   return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
 }
 const seeds=[0x12345678,0x9e3779b9,0xdecafbad,0xabcdef01];
-const alphabet=['a','Z','0','閱','讀','é','🙂','%25','%E9%96%B1','%20','-','_'];
+// Delimit literal percent tokens so adjacent random ASCII digits cannot
+// accidentally create nested control escapes in the valid-input generator.
+const alphabet=['a','Z','0','閱','讀','é','🙂','%25-','%E9%96%B1','%20','-','_'];
 function word(next) {
   return Array.from({length:1+next(10)},()=>alphabet[next(alphabet.length)]).join('');
 }

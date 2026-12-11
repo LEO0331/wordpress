@@ -93,15 +93,23 @@ test('homepage skip link, direct navigation, carousel and rediscovery',async()=>
     assert.equal(new Set(actual).size,3);
     assert.ok(actual.every(href=>books.has(href)));
     assert.ok(actual.every(href=>!before.includes(origin+href)));
-    const more=page.locator('.js-load-more').first();
-    if(await more.isVisible()){
-      await more.click();
-      assert.equal(await page.locator(':focus').evaluate(el=>el.tagName),'A');
-    }
+    // The real archive currently has collapsed content; fail if its control
+    // disappears rather than silently skipping the pagination assertion.
+    const list=page.locator('.js-paginated-list').filter({has:page.locator('.paged-item.is-collapsed')}).first();
+    assert.ok(await list.count(),'homepage needs a paginated list');
+    const more=page.locator('.js-load-more[aria-controls="'+await list.getAttribute('id')+'"]');
+    await visible(more);
+    const hidden=list.locator('.paged-item.is-collapsed');
+    const remaining=await hidden.count();
+    const batch=Number(await list.getAttribute('data-batch'));
+    const firstHref=await hidden.first().locator('a[href]').first().getAttribute('href');
+    await more.click();
+    assert.equal(await hidden.count(),Math.max(0,remaining-batch));
+    assert.equal(await page.locator(':focus').getAttribute('href'),firstHref);
   });
 });
 
-test('search finds bilingual content and paginated results retain focus',async()=>{
+test('search finds bilingual content and handles repeated and missing queries',async()=>{
   await withPage('search',async(page)=>{
     await go(page);
     await page.locator('#home-search-input').fill('投資 ETF');
@@ -112,17 +120,59 @@ test('search finds bilingual content and paginated results retain focus',async()
     await page.locator('#site-search-input').fill('投資');
     await page.locator('#site-search-form button').click();
     await visible(page.locator('#site-search-results li').first());
-    const more=page.locator('#site-search-more');
-    if(await more.isVisible()){
-      const count=await page.locator('#site-search-results li').count();
-      await more.click();
-      assert.ok(await page.locator('#site-search-results li').count()>count);
-      assert.equal(await page.locator(':focus').evaluate(el=>el.tagName),'A');
-    }
+    assert.ok(await page.locator('#site-search-results li').count()>0);
     await page.locator('#site-search-input').fill('zzzz_no_archive_match_1234567');
     await page.locator('#site-search-form button').click();
     await page.waitForFunction(()=>document.querySelector('#site-search-status').textContent.includes('找不到'));
     assert.equal(await page.locator('#site-search-results li').count(),0);
+  });
+});
+
+test('controlled homepage and search pagination fixtures exercise every batch',async()=>{
+  await withPage('pagination',async(page,context)=>{
+    const fixtureUrl=url('qa-pagination-fixture/');
+    const items=Array.from({length:7},(_,i)=>'<li class="paged-item'+(i>=2?' is-collapsed':'')+'"><a href="#p'+i+'">Post '+i+'</a></li>').join('');
+    await page.route(fixtureUrl,route=>route.fulfill({contentType:'text/html',body:
+      '<!doctype html><html lang="zh-Hant"><head><link rel="stylesheet" href="'+url('assets/main.css')+'"><script defer src="'+url('assets/js/home-pagination.js')+'"></script></head><body>'+
+      '<ul id="fixture-list" data-batch="2">'+items+'</ul><button class="js-load-more" aria-controls="fixture-list" hidden>More</button></body></html>'}));
+    await go(page,'qa-pagination-fixture/');
+    const more=page.locator('.js-load-more');
+    const collapsed=page.locator('#fixture-list .is-collapsed');
+    await visible(more);
+    assert.equal(await collapsed.count(),5);
+    assert.equal(await collapsed.first().isVisible(),false);
+    for(const [remaining,focus] of [[3,'#p2'],[1,'#p4'],[0,'#p6']]){
+      await more.click();
+      assert.equal(await collapsed.count(),remaining);
+      assert.equal(await page.locator(':focus').getAttribute('href'),focus);
+    }
+    assert.equal(await more.isVisible(),false);
+    assert.equal(await page.locator('#fixture-list li:visible').count(),7);
+
+    // Serve a fixed 45-result index to the real search UI, independent of
+    // current WordPress content and search-ranking tie behavior.
+    const entries=Array.from({length:45},(_,i)=>({
+      url:'/qa-result-'+String(i).padStart(2,'0')+'.html',title:'Fixture '+i,
+      date:'2024-01-01',categories:[],tags:[],body:'paginationfixture',
+    }));
+    await context.route(url('search-index.json'),route=>route.fulfill({json:entries}));
+    await go(page,'search/?q=paginationfixture');
+    const rows=page.locator('#site-search-results li');
+    const next=page.locator('#site-search-more');
+    await visible(rows.first());
+    assert.equal(await rows.count(),20);
+    await visible(next);
+    await next.click();
+    assert.equal(await rows.count(),40);
+    assert.equal(await page.locator(':focus').getAttribute('href'),await rows.nth(20).locator('a').getAttribute('href'));
+    await visible(next);
+    await next.click();
+    assert.equal(await rows.count(),45);
+    assert.equal(await page.locator(':focus').getAttribute('href'),await rows.nth(40).locator('a').getAttribute('href'));
+    assert.equal(await next.isVisible(),false);
+    const hrefs=await rows.locator('a').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
+    assert.equal(new Set(hrefs).size,45);
+    assert.ok((await page.locator('#site-search-status').textContent()).includes('已顯示 45 篇'));
   });
 });
 

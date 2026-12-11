@@ -67,9 +67,8 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Test search and library filtering
-        working-directory: my-site
-        run: node --test scripts/tests/discovery-core.test.js scripts/tests/collection-core.test.js scripts/tests/service-worker.test.js
+      - name: Test JavaScript behavior, generated invariants and cache budgets
+        run: npm run test:js
 
       - name: Run Lighthouse CI
         run: npx --yes @lhci/cli@0.13.0 autorun --config=.lighthouserc.json

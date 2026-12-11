@@ -1,3 +1,5 @@
+> **Current architecture update (2026-12-11):** The original migration review below is retained for historical context. The current implementation uses weekly Python API synchronization, build-time Ruby search/reading statistics/discovery/homepage curation, six SCSS feature partials, dependency-free browser search and local bookmark storage, scoped service-worker caches, strict core type checks, generated invariant tests, Playwright/axe and Lighthouse gates. The XML importer is manual recovery only. Sync validates browser behavior before the allowlisted commit; Pages deployment stamps and checks the live release. See [maintenance runbook](maintenance-runbook.md) for the current operational contract.
+
 # System Design Review: WordPress -> Jekyll Migration Project
 
 Last updated: 2026-05-08

@@ -209,7 +209,7 @@ workflow definitions using a pinned actionlint version, even when another
 workflow cannot initialize.
 
 Release procedure: do not merge a feature PR until **Workflow lint /
-workflow-lint** and **Lighthouse CI / lighthouse** pass. Verify the successful
+workflow-lint**, **Lighthouse CI / lighthouse**, and **Browser QA / browser-qa** pass. Verify the successful
 Pages deployment on main after merging. A failed build must not upload a Pages
 artifact. For a failed workflow with no jobs, inspect the Actions run's
 annotations/invalid-workflow message; job logs cannot diagnose a workflow that
@@ -306,3 +306,9 @@ This updates:
 
 - `my-site/category/*.markdown` (one page per category)
 - `my-site/categories.markdown` (all categories index)
+
+### Architecture and release verification
+
+Homepage selection is a build-time Ruby module (`my-site/_plugins/home_curation.rb`), with rendering in `my-site/_includes/home-*.html`. The canonical build validates curated links and pagination. The legacy XML importer remains an explicit manual migration/recovery tool; the weekly Python API importer remains the scheduled ingestion path. Build scripts are not published.
+
+Weekly synchronization runs the same browser/accessibility regression suite as feature PRs before creating its allowlisted content patch, plus the Ruby/JavaScript regression tests and existing importer/build validators. Both direct main deployments and sync deployments stamp and verify the public release commit and nine resource digests. See [maintenance runbook](docs/maintenance-runbook.md) for commands, recovery, and remaining limitations. The site remains static; no production service or analytics is added.

@@ -17,6 +17,7 @@ jobs:
   prepare:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -41,6 +42,21 @@ jobs:
           bundle install --jobs 4 --retry 3
           bundle exec ruby scripts/generate_category_pages.rb
           bash scripts/build_site.sh /wordpress https://leo0331.github.io
+      - name: Test build-time Ruby modules
+        working-directory: my-site
+        run: |
+          for test in scripts/tests/test_*.rb; do bundle exec ruby "$test" || exit; done
+      - name: Run shared browser and accessibility QA
+        uses: ./.github/actions/browser-qa
+      - name: Test JavaScript behavior and invariants
+        run: npm run test:js
+      - name: Upload browser QA reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sync-browser-qa-reports
+          path: qa-results/
+          if-no-files-found: ignore
       - name: Prepare validated archive changes
         run: |
           git add my-site/_posts my-site/assets/images my-site/category my-site/categories.markdown my-site/_data/wordpress_sync.json
@@ -96,7 +112,7 @@ jobs:
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m 'Update the public WordPress archive' -m 'Tested: Importer tests, Jekyll build, and local link checks'
+            git commit -m 'Update the public WordPress archive' -m 'Tested: Importer, Ruby and JavaScript tests, Jekyll build, local checks and browser QA'
             git push origin HEAD:main
           fi
           echo "ref=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"

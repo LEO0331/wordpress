@@ -9,7 +9,7 @@ BROWSER_TOOLS ?= $(CURDIR)/.qa-tools
 lint-source:
 	npm run lint:js
 	npm run typecheck
-	$(PYTHON) -m ruff check my-site/scripts
+	$(PYTHON) -m ruff check my-site/scripts qa
 	bash qa/lint-ruby.sh
 	bash -n my-site/scripts/build_site.sh qa/lint-ruby.sh
 
@@ -20,6 +20,7 @@ test:
 	npm run test:js
 	npm run test:guardrails
 	$(PYTHON) -m unittest discover -s my-site/scripts/tests -v
+	$(PYTHON) -m unittest discover -s qa -p 'test_*.py' -v
 	cd my-site && for test in scripts/tests/test_*.rb; do bundle exec ruby "$$test" || exit; done
 
 build:

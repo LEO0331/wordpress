@@ -22,3 +22,5 @@
 Prefer straightforward code and localized changes over speculative infrastructure. Use human/agent judgment for editorial and architectural decisions, not facts that tests or validators can check. Note unverified checks and limitations in PR descriptions.
 
 - Preserve bookmark v1 round-trip, atomic rejected imports, canonical-path safety and existing metadata precedence. Replay failing generated tests using the fixed seed in the test name; never remove an invariant to make CI green.
+
+- Keep homepage selection in HomeCuration; render through the home includes. Preserve golden editorial order, URL deduplication and pagination. Keep scheduled sync browser QA ahead of the write job and release verification after Pages deployment.

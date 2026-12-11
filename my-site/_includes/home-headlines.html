@@ -1,0 +1,19 @@
+<section id="headlines" class="headline-ribbon">
+  <h3>生活</h3>
+  {% assign headline_initial = site.data.home_curation.headline_initial %}
+  <ul id="home-headlines-list" class="js-paginated-list" data-batch="{{ headline_initial }}">
+    {% for post in site.data.home_curation.headlines %}
+              <li class="paged-item{% if forloop.index0 >= headline_initial %} is-collapsed{% endif %}">
+                <a href="{{ post.url | relative_url | escape_once }}">{{ post.title | escape_once }}</a>
+                <span>{{ post.date | date: "%Y-%m-%d" }}</span>
+              </li>
+    {% endfor %}
+  </ul>
+        {% if site.data.home_curation.headlines.size > headline_initial %}
+          <div class="section-actions">
+            <button type="button" class="load-more-btn js-load-more" data-target="#headlines .js-paginated-list" aria-controls="home-headlines-list" hidden>
+              載入更多生活文章
+            </button>
+          </div>
+        {% endif %}
+</section>

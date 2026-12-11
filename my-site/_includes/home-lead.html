@@ -1,0 +1,37 @@
+{% assign featured = site.data.home_curation.featured %}
+{% if featured %}
+  {% assign featured_image = site.data.reading_discovery.images[featured.url] %}
+        <section id="lead" class="lead-package">
+          <article class="lead-story">
+            {% if featured_image %}
+              <a class="lead-media" href="{{ featured.url | relative_url | escape_once }}" aria-label="{{ featured.title | escape_once }}">
+                <img data-home-image="hero" src="{{ featured_image | relative_url | escape_once }}" alt="{{ featured.title | escape_once }}" loading="eager" fetchpriority="high" decoding="async" width="1200" height="700" />
+              </a>
+            {% endif %}
+            <div class="lead-copy">
+              <p class="kicker">封面故事</p>
+              <h2><a href="{{ featured.url | relative_url | escape_once }}">{{ featured.title | escape_once }}</a></h2>
+              <p class="meta">{{ featured.date | date: "%Y-%m-%d" }}{% if featured.author %} · {{ featured.author | escape_once }}{% endif %}</p>
+              <p>{{ featured.excerpt | strip_html | normalize_whitespace | truncate: 220 | escape_once }}</p>
+              <a class="read-more" href="{{ featured.url | relative_url | escape_once }}">閱讀全文</a>
+            </div>
+          </article>
+          <div class="lead-side">
+            <h3>編輯精選</h3>
+            {% for pinned_post in site.data.home_curation.editor %}
+              {% assign side_image = site.data.reading_discovery.images[pinned_post.url] %}
+                  <article class="mini-story">
+                    {% if side_image %}
+                      <a class="mini-media" href="{{ pinned_post.url | relative_url | escape_once }}" aria-label="{{ pinned_post.title | escape_once }}">
+                        <img data-home-image="mini" src="{{ side_image | relative_url | escape_once }}" alt="{{ pinned_post.title | escape_once }}" loading="lazy" decoding="async" width="92" height="72" />
+                      </a>
+                    {% endif %}
+                    <div>
+                      <p class="meta">{{ pinned_post.date | date: "%Y-%m-%d" }}</p>
+                      <h4><a href="{{ pinned_post.url | relative_url | escape_once }}">{{ pinned_post.title | escape_once }}</a></h4>
+                    </div>
+                  </article>
+            {% endfor %}
+          </div>
+        </section>
+{% endif %}

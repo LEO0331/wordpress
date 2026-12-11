@@ -64,7 +64,7 @@
 
   /** @param {BookmarkStorage} storage @param {string} base @param {BookmarkInput} entry @param {number} now */
   function toggle(storage, base, entry, now) {
-    var item = clean(Object.assign({}, entry, { savedAt: now }));
+    const item = clean(Object.assign({}, entry, { savedAt: now }));
     if (!item) throw new Error('Invalid article');
     // Read current storage on each operation to keep tabs in sync.
     var items = load(storage, base);
@@ -78,7 +78,7 @@
     return { items: items, saved: !exists };
   }
 
-  var BACKUP_FORMAT = 'leo-reading-collection';
+  const BACKUP_FORMAT = 'leo-reading-collection';
   var MAX_BACKUP_BYTES = 4 * 1024 * 1024;
 
   /** @param {BookmarkStorage} storage @param {string} base */
